@@ -77,6 +77,20 @@ class ErrorAnalysisTests(unittest.TestCase):
             self.assertIn("descriptive", text)
             self.assertIn("do **not** establish why a model failed", text)
 
+            committed_outdir = ROOT / "nlptrio_results" / "error_analysis"
+            for generated in outdir.iterdir():
+                with self.subTest(generated=generated.name):
+                    self.assertEqual(
+                        generated.read_text(encoding="utf-8"),
+                        (committed_outdir / generated.name).read_text(encoding="utf-8"),
+                    )
+            self.assertEqual(
+                text,
+                (ROOT / "docs" / "baseline_error_analysis.md").read_text(
+                    encoding="utf-8"
+                ),
+            )
+
     def test_loader_rejects_misaligned_prediction_rows(self):
         predictions = pd.read_csv(PREDICTIONS)
         bad = predictions.drop(predictions.index[-1])

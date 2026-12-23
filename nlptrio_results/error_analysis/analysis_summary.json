@@ -1,0 +1,27 @@
+{
+  "disagreement": {
+    "both_correct": 1429,
+    "both_wrong": 942,
+    "tfidf_only_correct": 37,
+    "majority_only_correct": 28,
+    "prediction_changes": 65,
+    "net_error_reduction": 9
+  },
+  "selected_sample": {
+    "n_selected": 30,
+    "unique_source_ids": 30,
+    "false_positives": 21,
+    "false_negatives": 9,
+    "topics": {
+      "death": 7,
+      "bodily functions": 6,
+      "misc.": 4,
+      "physical/mental attributes": 4,
+      "employment/finances": 3,
+      "politics": 2,
+      "illness": 2,
+      "substances": 2
+    },
+    "selection_fraction_of_all_tfidf_errors": 0.030927835051546393
+  }
+}
