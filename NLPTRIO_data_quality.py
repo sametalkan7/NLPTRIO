@@ -236,7 +236,8 @@ def markdown_table(frame, columns):
         "|" + "|".join(["---"] * len(columns)) + "|",
     ]
     for row in frame[columns].itertuples(index=False, name=None):
-        lines.append("| " + " | ".join(map(str, row)) + " |")
+        values = [str(value).replace("|", r"\|") for value in row]
+        lines.append("| " + " | ".join(values) + " |")
     return "\n".join(lines)
 
 

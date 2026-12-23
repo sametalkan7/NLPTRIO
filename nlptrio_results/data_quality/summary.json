@@ -1,0 +1,19 @@
+{
+  "n_rows": 2436,
+  "n_pets": 70,
+  "n_folds": 5,
+  "partition_comparisons": 15,
+  "duplicate_source_ids": 0,
+  "exact_duplicate_groups": 0,
+  "masked_context_duplicate_groups": 0,
+  "partition_overlap_total": 0,
+  "cross_pet_exact_duplicate_groups": 0,
+  "cross_pet_masked_context_duplicate_groups": 0,
+  "label_ambiguous_pets": 56,
+  "single_label_pets": 14,
+  "multiple_topic_pets": 1,
+  "multiple_topic_pet_names": [
+    "göğüs"
+  ],
+  "passed": true
+}

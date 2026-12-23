@@ -1,0 +1,16 @@
+fold,left_partition,right_partition,row_overlap,pet_overlap,normalized_text_overlap,masked_context_overlap
+0,train,dev,0,0,0,0
+0,train,test,0,0,0,0
+0,dev,test,0,0,0,0
+1,train,dev,0,0,0,0
+1,train,test,0,0,0,0
+1,dev,test,0,0,0,0
+2,train,dev,0,0,0,0
+2,train,test,0,0,0,0
+2,dev,test,0,0,0,0
+3,train,dev,0,0,0,0
+3,train,test,0,0,0,0
+3,dev,test,0,0,0,0
+4,train,dev,0,0,0,0
+4,train,test,0,0,0,0
+4,dev,test,0,0,0,0

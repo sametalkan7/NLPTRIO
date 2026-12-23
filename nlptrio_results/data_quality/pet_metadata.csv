@@ -1,0 +1,71 @@
+PET,n_rows,label_0,label_1,n_categories,categories,label_ambiguous,multiple_topics
+abdest bozmak,52,24,28,1,bodily functions,True,False
+akıl hastası,7,4,3,1,physical/mental attributes,True,False
+amansız hastalık,14,3,11,1,illness,True,False
+apartman görevlisi,10,0,10,1,employment/finances,False,False
+aramızdan ayrıldı,62,30,32,1,death,True,False
+aybaşı,106,53,53,1,bodily functions,True,False
+aşırmak,41,20,21,1,misc.,True,False
+beklemek,56,40,16,1,bodily functions,True,False
+birlikte olmak,86,42,44,1,sexual activity,True,False
+canını teslim etmek,24,11,13,1,death,True,False
+cennete gitmek,9,4,5,1,death,True,False
+cici anne,10,1,9,1,misc.,True,False
+cinsel ilişkiye girmek,27,0,27,1,sexual activity,False,False
+dört kollu,58,28,30,1,death,True,False
+düşük gelirli,17,10,7,1,employment/finances,True,False
+ekonomik,75,41,34,1,employment/finances,True,False
+eli sıkı,17,5,12,1,physical/mental attributes,True,False
+eli uzun,15,13,2,1,physical/mental attributes,True,False
+engelli,43,10,33,1,physical/mental attributes,True,False
+fiş çekmek,25,14,11,1,death,True,False
+fındık kırmak,33,13,20,1,sexual activity,True,False
+gaz kaçırmak,24,13,11,1,bodily functions,True,False
+gaz çıkarmak,63,14,49,1,bodily functions,True,False
+gelişmekte olan ülke,11,6,5,1,politics,True,False
+gidici,24,12,12,1,death,True,False
+görme engelli,3,0,3,1,physical/mental attributes,False,False
+göğüs,91,41,50,2,bodily functions | physical/mental attributes,True,True
+hacet görmek,27,14,13,1,bodily functions,True,False
+hakka yürümek,40,4,36,1,death,True,False
+hakkın rahmetine kavuşmak,44,0,44,1,death,False,False
+hamileliği sonlandırmak,31,14,17,1,death,True,False
+hayat kadını,40,0,40,1,sexual activity,False,False
+hayata gözlerini yummak,40,0,40,1,death,False,False
+hayata veda etmek,57,25,32,1,death,True,False
+ihtiyacını gidermek,1,1,0,1,bodily functions,False,False
+ihtiyacını görmek,10,2,8,1,bodily functions,True,False
+ihtiyacını karşılamak,5,5,0,1,bodily functions,False,False
+ihtiyaç gidermek,23,15,8,1,bodily functions,True,False
+ihtiyaç sahibi,35,8,27,1,employment/finances,True,False
+iki canlı,51,22,29,1,bodily functions,True,False
+ince hastalık,51,14,37,1,illness,True,False
+inme,25,15,10,1,physical/mental attributes,True,False
+ismi lazım değil,7,4,3,1,misc.,True,False
+iyi saatte olsunlar,52,17,35,1,misc.,True,False
+işini bitirmek,21,15,6,1,death,True,False
+işitme engelli,3,0,3,1,physical/mental attributes,False,False
+kaybetmek,80,40,40,1,death,True,False
+kurban gitmek,54,27,27,1,death,True,False
+madde,83,40,43,1,substances,True,False
+mercimeği fırına vermek,15,7,8,1,sexual activity,True,False
+muayyen günü,85,39,46,1,bodily functions,True,False
+muhtaç,3,3,0,1,employment/finances,False,False
+naaş,15,0,15,1,death,False,False
+ortadan kaldırmak,2,1,1,1,death,True,False
+saf,42,28,14,1,physical/mental attributes,True,False
+seks işçisi,40,0,40,1,sexual activity,False,False
+siyahi,42,2,40,1,physical/mental attributes,True,False
+son yolculuk,31,19,12,1,death,True,False
+sıkışmak,27,14,13,1,bodily functions,True,False
+tahrik etmek,17,9,8,1,sexual activity,True,False
+tuvalet ihtiyacını karşılamak,16,5,11,1,bodily functions,True,False
+tuvalet yapmak,18,7,11,1,bodily functions,True,False
+uyutmak,64,40,24,1,death,True,False
+vefat etmek,40,0,40,1,death,False,False
+yakasız gömlek,10,5,5,1,death,True,False
+yatmak,14,9,5,1,sexual activity,True,False
+yoksul,42,2,40,1,employment/finances,True,False
+çıkarmak,23,12,11,1,employment/finances,True,False
+öbür dünyaya göçmek,19,0,19,1,death,False,False
+üç harfli,88,43,45,1,misc.,True,False
