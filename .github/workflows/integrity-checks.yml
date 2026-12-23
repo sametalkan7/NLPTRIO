@@ -33,5 +33,8 @@ jobs:
       - name: Compile Python entry points
         run: python -m py_compile NLPTRIO_experiments.py NLPTRIO_build_submission.py
 
+      - name: Verify Colab notebook synchronization
+        run: python scripts/sync_colab.py --check
+
       - name: Run unit and artifact integrity tests
         run: python -m unittest discover -s tests -v
