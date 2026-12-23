@@ -36,5 +36,8 @@ jobs:
       - name: Verify Colab notebook synchronization
         run: python scripts/sync_colab.py --check
 
+      - name: Verify committed result checksums
+        run: python scripts/results_manifest.py
+
       - name: Run unit and artifact integrity tests
         run: python -m unittest discover -s tests -v

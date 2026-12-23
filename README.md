@@ -52,6 +52,7 @@ Run the lightweight verification suite from the repository root:
 ```bash
 python -m py_compile NLPTRIO_experiments.py NLPTRIO_build_submission.py
 python scripts/sync_colab.py --check
+python scripts/results_manifest.py
 python -m unittest discover -s tests -v
 ```
 
@@ -85,7 +86,9 @@ Converting the PowerPoint to PDF requires LibreOffice. Use `--skip-pdf` to creat
 - `nlptrio_results/baseline_error_summary.json`, `baseline_errors_*.csv`, `baseline_error_examples_*.csv`: error counts and real misclassified sentences.
 - `nlptrio_results/berturk_runs.json`: pilot training history, validation F1, times, and GPU memory.
 - `nlptrio_results/frozen_fold_partitions.csv`: split details.
+- `nlptrio_results/manifest.sha256`: checksums for every committed CSV and JSON result artifact.
 - `tests/`: offline unit tests and committed-artifact integrity checks.
+- `scripts/results_manifest.py`: verifies result checksums; use `--update` after an intentional result regeneration.
 - `.github/workflows/integrity-checks.yml`: automated Python 3.10/3.12 verification.
 
 ## Team roles and disclosure
