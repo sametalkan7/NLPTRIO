@@ -45,6 +45,17 @@ python NLPTRIO_experiments.py --phase baselines --outdir nlptrio_results
 
 The **second command** is the one-command reproducible baseline. It downloads the public CSV from Hugging Face on the first run (internet required); the original dataset is intentionally not vendored here. If you already have the correct public CSV, supply `--data-csv /path/to/file.csv`. The run regenerates fold assignments, metrics, confidence intervals, errors and environment files under `nlptrio_results/`. The downloaded CSV's recorded SHA-256 is in `nlptrio_results/environment.json`.
 
+## Validate the code and committed evidence
+
+Run the lightweight verification suite from the repository root:
+
+```bash
+python -m py_compile NLPTRIO_experiments.py NLPTRIO_build_submission.py
+python -m unittest discover -s tests -v
+```
+
+These checks run offline and do not train or download BERTurk. They validate input handling, deterministic PET-grouped splitting, masking selection, metrics, paired bootstrap alignment, out-of-fold coverage, recorded result summaries, error exports, and the traceability of the selected 30 baseline errors. GitHub Actions runs the same checks on Python 3.10 and 3.12 for every push and pull request.
+
 For the BERTurk training pilot, use a GPU runtime:
 
 ```bash
@@ -72,6 +83,8 @@ Converting the PowerPoint to PDF requires LibreOffice. **Check and manually upda
 - `nlptrio_results/baseline_error_summary.json`, `baseline_errors_*.csv`, `baseline_error_examples_*.csv`: error counts and real misclassified sentences.
 - `nlptrio_results/berturk_runs.json`: pilot training history, validation F1, times, and GPU memory.
 - `nlptrio_results/frozen_fold_partitions.csv`: split details.
+- `tests/`: offline unit tests and committed-artifact integrity checks.
+- `.github/workflows/integrity-checks.yml`: automated Python 3.10/3.12 verification.
 
 ## Team roles and disclosure
 
