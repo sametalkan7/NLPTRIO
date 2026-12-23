@@ -32,6 +32,42 @@ DATASET_ID = "hasancanbiyik/turkish-potentially-euphemistic-terms"
 BERTURK_ID = "dbmdz/bert-base-turkish-cased"
 BOUNDARY = "[PET_BOUNDARY]"
 SPAN_PATTERN = re.compile(r"\[PET_BOUNDARY\](.*?)\[PET_BOUNDARY\]", re.DOTALL)
+VALID_CONDITIONS = ("standard", "uniform", "ambiguity")
+
+
+def positive_int(value):
+    try:
+        parsed = int(value)
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("value must be a positive integer") from exc
+    if parsed < 1:
+        raise argparse.ArgumentTypeError("value must be a positive integer")
+    return parsed
+
+
+def comma_separated_ints(value):
+    try:
+        parsed = [int(item.strip()) for item in value.split(",") if item.strip()]
+    except ValueError as exc:
+        raise argparse.ArgumentTypeError("seeds must be comma-separated integers") from exc
+    if not parsed:
+        raise argparse.ArgumentTypeError("at least one seed is required")
+    return parsed
+
+
+def comma_separated_conditions(value):
+    parsed = [item.strip() for item in value.split(",") if item.strip()]
+    invalid = sorted(set(parsed) - set(VALID_CONDITIONS))
+    if not parsed:
+        raise argparse.ArgumentTypeError("at least one condition is required")
+    if invalid:
+        raise argparse.ArgumentTypeError(
+            f"unsupported condition(s): {', '.join(invalid)}; "
+            f"choose from {', '.join(VALID_CONDITIONS)}"
+        )
+    if len(parsed) != len(set(parsed)):
+        raise argparse.ArgumentTypeError("conditions must not contain duplicates")
+    return parsed
 
 
 def load_data(csv_path=None):
@@ -92,10 +128,12 @@ def group_folds(df, split_seed=42):
         train_idx = other_idx[train_sub]
         val_idx = other_idx[val_sub]
         names = [set(df.iloc[idx].PET) for idx in [train_idx, val_idx, test_idx]]
-        assert not (names[0]&names[1] or names[0]&names[2] or names[1]&names[2]), "PET leakage!"
+        if names[0]&names[1] or names[0]&names[2] or names[1]&names[2]:
+            raise RuntimeError(f"PET leakage detected in fold {fold}")
         splits.append((train_idx, val_idx, test_idx))
     all_test_rows = [int(x) for _, _, ts in splits for x in ts]
-    assert len(all_test_rows) == len(df) and len(set(all_test_rows)) == len(df)
+    if len(all_test_rows) != len(df) or len(set(all_test_rows)) != len(df):
+        raise RuntimeError("Test folds do not provide exact out-of-fold row coverage")
     return splits
 
 
@@ -202,8 +240,10 @@ def set_seed(seed):
 
 
 def selected_mask_indices(train_df, condition, seed, mask_fraction=0.30):
+    if not 0 <= mask_fraction <= 1:
+        raise ValueError("mask_fraction must be between 0 and 1 inclusive")
     if condition == "standard": return set()
-    if condition not in ("uniform", "ambiguity"):
+    if condition not in VALID_CONDITIONS:
         raise ValueError(f"Unsupported condition: {condition}")
     rng = np.random.default_rng(seed)
     n = int(round(len(train_df) * mask_fraction))
@@ -322,10 +362,18 @@ def run_berturk(df, tr, va, te, fold, seed, condition, outdir, epochs, batch_siz
 
 
 def paired_bootstrap(predictions, cond_a, cond_b, iters=2000, seed=7):
+    if iters < 1:
+        raise ValueError("iters must be a positive integer")
     by = {(c,s):p for (c,s),p in predictions.groupby(["condition","seed"])}
-    seeds = sorted(set(s for c,s in by if c==cond_a)&set(s for c,s in by if c==cond_b))
-    if not seeds: return None
-    pet_ids = sorted(predictions.PET.unique())
+    seeds_a = {s for c,s in by if c == cond_a}
+    seeds_b = {s for c,s in by if c == cond_b}
+    if not seeds_a or not seeds_b: return None
+    if seeds_a != seeds_b:
+        raise ValueError(
+            f"Bootstrap conditions must have identical seed sets: "
+            f"{cond_a}={sorted(seeds_a)}, {cond_b}={sorted(seeds_b)}"
+        )
+    seeds = sorted(seeds_a)
     rng = np.random.default_rng(seed)
     aligned={}
     for s in seeds:
@@ -334,6 +382,7 @@ def paired_bootstrap(predictions, cond_a, cond_b, iters=2000, seed=7):
         if not a.index.equals(b.index) or not np.array_equal(a.LABEL,b.LABEL) or not a.PET.equals(b.PET):
             raise ValueError("Bootstrap condition predictions not paired!")
         aligned[s]=(a,b)
+    pet_ids = sorted(next(iter(aligned.values()))[0].PET.unique())
     draws=[]
     for _ in range(iters):
         sampled = rng.choice(pet_ids, size=len(pet_ids), replace=True)
@@ -364,12 +413,14 @@ def main():
     parser.add_argument("--phase", choices=["audit","baselines","pilot","full"],default="audit")
     parser.add_argument("--data-csv",help="Local dataset CSV for offline execution, same TEXT/PET/LABEL fields.")
     parser.add_argument("--outdir",default="nlptrio_results")
-    parser.add_argument("--conditions",default="standard,uniform",help="standard,uniform,ambiguity")
-    parser.add_argument("--seeds",default="42,123,2026")
-    parser.add_argument("--fold",type=int,default=0,help="Only for pilot; 0..4")
-    parser.add_argument("--epochs",type=int,default=3)
-    parser.add_argument("--batch-size",type=int,default=8)
-    parser.add_argument("--max-length",type=int,default=256)
+    parser.add_argument("--conditions",type=comma_separated_conditions,
+                        default=["standard","uniform"],help="standard,uniform,ambiguity")
+    parser.add_argument("--seeds",type=comma_separated_ints,default=[42,123,2026])
+    parser.add_argument("--fold",type=int,choices=range(5),default=0,
+                        help="Only for pilot; 0..4")
+    parser.add_argument("--epochs",type=positive_int,default=3)
+    parser.add_argument("--batch-size",type=positive_int,default=8)
+    parser.add_argument("--max-length",type=positive_int,default=256)
     parser.add_argument("--save-model",action="store_true",help="Save full checkpoints (requires extra disk space).")
     args=parser.parse_args()
     outdir=Path(args.outdir);outdir.mkdir(parents=True,exist_ok=True)
@@ -401,8 +452,8 @@ def main():
     print(json.dumps({k:audit[k] for k in ["total_rows","num_pets","label_0","label_1","pets_with_both_observed_labels"]},ensure_ascii=False,indent=2))
     if args.phase=="audit":return
     if args.phase=="baselines":baselines(df,splits,outdir);return
-    conditions=[x.strip() for x in args.conditions.split(",")]
-    seeds=[int(x.strip()) for x in args.seeds.split(",")]
+    conditions=args.conditions
+    seeds=args.seeds
     if args.phase=="pilot":folds=[args.fold]
     else:folds=list(range(5))
     records=[];pred_list=[]
@@ -431,6 +482,6 @@ def main():
             save_json(outdir/"pet_cluster_bootstrap.json",comparisons)
         print(json.dumps(totals,indent=2,ensure_ascii=False))
     else:
-        print("PILOT COMPLETE: use berturk_runs.json and berturk_predictions.csv for actual numbers.")
+        print("PILOT COMPLETE: use berturk_runs.json for validation results; test predictions are disabled.")
 
 if __name__=="__main__":main()

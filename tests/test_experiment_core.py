@@ -1,3 +1,4 @@
+import argparse
 import tempfile
 import unittest
 from pathlib import Path
@@ -7,11 +8,14 @@ import pandas as pd
 
 from NLPTRIO_experiments import (
     BOUNDARY,
+    comma_separated_conditions,
+    comma_separated_ints,
     group_folds,
     load_data,
     masked_text,
     original_text,
     paired_bootstrap,
+    positive_int,
     scores,
     selected_mask_indices,
 )
@@ -166,6 +170,33 @@ class SplitAndMaskSelectionTests(unittest.TestCase):
             selected_mask_indices(frame, "ambiguity", seed=11, mask_fraction=0.80)
         with self.assertRaises(ValueError):
             selected_mask_indices(frame, "unsupported", seed=11)
+        with self.assertRaises(ValueError):
+            selected_mask_indices(frame, "uniform", seed=11, mask_fraction=-0.01)
+        with self.assertRaises(ValueError):
+            selected_mask_indices(frame, "uniform", seed=11, mask_fraction=1.01)
+
+
+class CommandLineParsingTests(unittest.TestCase):
+    def test_positive_integer_parser(self):
+        self.assertEqual(positive_int("3"), 3)
+        for value in ("0", "-1", "not-a-number"):
+            with self.subTest(value=value), self.assertRaises(argparse.ArgumentTypeError):
+                positive_int(value)
+
+    def test_seed_parser_accepts_nonempty_integer_lists(self):
+        self.assertEqual(comma_separated_ints("42, 123,2026"), [42, 123, 2026])
+        for value in ("", " , ", "42,bad"):
+            with self.subTest(value=value), self.assertRaises(argparse.ArgumentTypeError):
+                comma_separated_ints(value)
+
+    def test_condition_parser_rejects_unknown_empty_or_duplicate_values(self):
+        self.assertEqual(
+            comma_separated_conditions("standard, uniform"),
+            ["standard", "uniform"],
+        )
+        for value in ("", "standard,unknown", "uniform,uniform"):
+            with self.subTest(value=value), self.assertRaises(argparse.ArgumentTypeError):
+                comma_separated_conditions(value)
 
 
 class MetricsTests(unittest.TestCase):
@@ -221,6 +252,20 @@ class MetricsTests(unittest.TestCase):
         )
         with self.assertRaises(ValueError):
             paired_bootstrap(frame, "standard", "uniform", iters=10)
+
+    def test_paired_bootstrap_rejects_incomplete_seed_pairs(self):
+        frame = pd.DataFrame(
+            [
+                ["standard", 42, 0, "a", 0, 0],
+                ["standard", 123, 0, "a", 0, 0],
+                ["uniform", 42, 0, "a", 0, 0],
+            ],
+            columns=["condition", "seed", "ROW_INDEX", "PET", "LABEL", "pred"],
+        )
+        with self.assertRaisesRegex(ValueError, "identical seed sets"):
+            paired_bootstrap(frame, "standard", "uniform", iters=10)
+        with self.assertRaisesRegex(ValueError, "positive integer"):
+            paired_bootstrap(frame, "standard", "uniform", iters=0)
 
 
 if __name__ == "__main__":
