@@ -7,6 +7,7 @@ This report is generated deterministically from the committed out-of-fold predic
 - TF-IDF macro-F1 is `0.4087`, compared with `0.3743` for the majority baseline.
 - TF-IDF changes only **65 / 2436** majority decisions.
 - Those changes fix **37** examples and break **28**, for a net reduction of **9** errors.
+- TF-IDF macro-F1 is higher in **5 / 5** grouped folds; the fold deltas range from `0.0130` to `0.0675`.
 - TF-IDF still makes **970** errors: 942 false positives and 28 false negatives.
 - The manually selected 30-row audit covers `3.09%` of TF-IDF errors and is not a representative performance estimate.
 
@@ -16,6 +17,16 @@ This report is generated deterministically from the committed out-of-fold predic
 |---|---|---|---|---|---|---|
 | majority | 2436 | 70 | 0.3743 | 979 | 979 | 0 |
 | tfidf_logreg | 2436 | 70 | 0.4087 | 970 | 942 | 28 |
+
+## Fold comparison
+
+| fold | majority_macro_f1 | tfidf_logreg_macro_f1 | macro_f1_delta_tfidf_minus_majority | majority_errors | tfidf_logreg_errors | error_delta_tfidf_minus_majority |
+|---|---|---|---|---|---|---|
+| 0 | 0.3375 | 0.3505 | 0.0130 | 235 | 233 | -2 |
+| 1 | 0.3880 | 0.4316 | 0.0436 | 175 | 171 | -4 |
+| 2 | 0.3998 | 0.4672 | 0.0675 | 175 | 177 | 2 |
+| 3 | 0.3683 | 0.3837 | 0.0154 | 221 | 222 | 1 |
+| 4 | 0.3722 | 0.4139 | 0.0416 | 173 | 167 | -6 |
 
 ## Majority vs TF-IDF outcomes
 
@@ -85,5 +96,6 @@ This report is generated deterministically from the committed out-of-fold predic
 
 - The dataset topic is metadata, not a verified causal error explanation.
 - Per-PET scores can be unstable for small groups and must be read with `n_examples` and label counts.
+- Fold-to-fold consistency is descriptive here; it does not replace the planned paired PET-cluster inference for the BERTurk comparison.
 - The selected 30 rows are a curated inspection set, not a random sample; false negatives are intentionally overrepresented.
 - BERTurk pilot validation values and these baseline out-of-fold test values use different evaluation stages and must not be compared as if they were one controlled test.

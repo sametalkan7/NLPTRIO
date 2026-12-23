@@ -131,6 +131,29 @@ def category_summary(predictions):
     return pd.DataFrame(rows).sort_values(["model", "errors"], ascending=[True, False])
 
 
+def fold_comparison(predictions):
+    rows = []
+    for fold in sorted(predictions["fold"].unique()):
+        row = {"fold": int(fold)}
+        for model_name in EXPECTED_MODELS:
+            frame = predictions.loc[
+                predictions["fold"].eq(fold)
+                & predictions["model"].eq(model_name)
+            ]
+            row[f"{model_name}_macro_f1"] = macro_f1(frame)
+            row[f"{model_name}_errors"] = int(
+                frame["error_type"].ne("correct").sum()
+            )
+        row["macro_f1_delta_tfidf_minus_majority"] = (
+            row["tfidf_logreg_macro_f1"] - row["majority_macro_f1"]
+        )
+        row["error_delta_tfidf_minus_majority"] = (
+            row["tfidf_logreg_errors"] - row["majority_errors"]
+        )
+        rows.append(row)
+    return pd.DataFrame(rows)
+
+
 def pet_summary(predictions):
     metadata = (
         predictions.loc[predictions["model"].eq(EXPECTED_MODELS[0])]
@@ -274,11 +297,12 @@ def markdown_table(frame, columns, labels=None, float_columns=None):
     return "\n".join(rows)
 
 
-def render_markdown(summary, categories, pets, selected):
+def render_markdown(summary, folds, categories, pets, selected):
     majority = summary.loc[summary["model"].eq("majority")].iloc[0]
     tfidf = summary.loc[summary["model"].eq("tfidf_logreg")].iloc[0]
     disagreement = summary.attrs["disagreement"]
     tfidf_categories = categories.loc[categories["model"].eq("tfidf_logreg")]
+    improved_folds = int(folds["macro_f1_delta_tfidf_minus_majority"].gt(0).sum())
     improved = pets.loc[pets["error_delta_tfidf_minus_majority"].lt(0)].head(10)
     worsened = pets.loc[pets["error_delta_tfidf_minus_majority"].gt(0)].sort_values(
         ["error_delta_tfidf_minus_majority", "PET"], ascending=[False, True]
@@ -293,12 +317,17 @@ This report is generated deterministically from the committed out-of-fold predic
 - TF-IDF macro-F1 is `{tfidf.macro_f1:.4f}`, compared with `{majority.macro_f1:.4f}` for the majority baseline.
 - TF-IDF changes only **{disagreement['prediction_changes']} / {int(tfidf.n_examples)}** majority decisions.
 - Those changes fix **{disagreement['tfidf_only_correct']}** examples and break **{disagreement['majority_only_correct']}**, for a net reduction of **{disagreement['net_error_reduction']}** errors.
+- TF-IDF macro-F1 is higher in **{improved_folds} / {len(folds)}** grouped folds; the fold deltas range from `{folds['macro_f1_delta_tfidf_minus_majority'].min():.4f}` to `{folds['macro_f1_delta_tfidf_minus_majority'].max():.4f}`.
 - TF-IDF still makes **{int(tfidf.errors)}** errors: {int(tfidf.false_positives)} false positives and {int(tfidf.false_negatives)} false negatives.
 - The manually selected 30-row audit covers `{selected['selection_fraction_of_all_tfidf_errors']:.2%}` of TF-IDF errors and is not a representative performance estimate.
 
 ## Model summary
 
 {markdown_table(summary, ['model', 'n_examples', 'n_pets', 'macro_f1', 'errors', 'false_positives', 'false_negatives'], float_columns=['macro_f1'])}
+
+## Fold comparison
+
+{markdown_table(folds, ['fold', 'majority_macro_f1', 'tfidf_logreg_macro_f1', 'macro_f1_delta_tfidf_minus_majority', 'majority_errors', 'tfidf_logreg_errors', 'error_delta_tfidf_minus_majority'], float_columns=['majority_macro_f1', 'tfidf_logreg_macro_f1', 'macro_f1_delta_tfidf_minus_majority'])}
 
 ## Majority vs TF-IDF outcomes
 
@@ -336,6 +365,7 @@ This report is generated deterministically from the committed out-of-fold predic
 
 - The dataset topic is metadata, not a verified causal error explanation.
 - Per-PET scores can be unstable for small groups and must be read with `n_examples` and label counts.
+- Fold-to-fold consistency is descriptive here; it does not replace the planned paired PET-cluster inference for the BERTurk comparison.
 - The selected 30 rows are a curated inspection set, not a random sample; false negatives are intentionally overrepresented.
 - BERTurk pilot validation values and these baseline out-of-fold test values use different evaluation stages and must not be compared as if they were one controlled test.
 """
@@ -344,6 +374,7 @@ This report is generated deterministically from the committed out-of-fold predic
 def build_analysis(predictions_path, selected_path):
     predictions = load_predictions(predictions_path)
     summary = model_summary(predictions)
+    folds = fold_comparison(predictions)
     categories = category_summary(predictions)
     pets = pet_summary(predictions)
     disagreement, changed_rows = disagreement_analysis(predictions)
@@ -351,6 +382,7 @@ def build_analysis(predictions_path, selected_path):
     summary.attrs["disagreement"] = disagreement
     return {
         "model_summary": summary,
+        "fold_comparison": folds,
         "category_summary": categories,
         "pet_summary": pets,
         "changed_predictions": changed_rows,
@@ -366,6 +398,7 @@ def save_analysis(analysis, outdir, report_path):
     report_path.parent.mkdir(parents=True, exist_ok=True)
 
     analysis["model_summary"].to_csv(outdir / "model_summary.csv", index=False)
+    analysis["fold_comparison"].to_csv(outdir / "fold_comparison.csv", index=False)
     analysis["category_summary"].to_csv(outdir / "category_summary.csv", index=False)
     analysis["pet_summary"].to_csv(outdir / "pet_summary.csv", index=False)
     analysis["changed_predictions"].to_csv(
@@ -381,6 +414,7 @@ def save_analysis(analysis, outdir, report_path):
     report_path.write_text(
         render_markdown(
             analysis["model_summary"],
+            analysis["fold_comparison"],
             analysis["category_summary"],
             analysis["pet_summary"],
             analysis["selected_sample"],

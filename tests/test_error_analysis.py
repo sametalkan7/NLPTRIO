@@ -45,6 +45,19 @@ class ErrorAnalysisTests(unittest.TestCase):
         self.assertEqual(disagreement["net_error_reduction"], 9)
         self.assertEqual(len(self.analysis["changed_predictions"]), 65)
 
+    def test_tfidf_macro_f1_improves_in_every_fold(self):
+        folds = self.analysis["fold_comparison"]
+        self.assertEqual(folds["fold"].tolist(), [0, 1, 2, 3, 4])
+        self.assertTrue(folds["macro_f1_delta_tfidf_minus_majority"].gt(0).all())
+        self.assertAlmostEqual(
+            folds["macro_f1_delta_tfidf_minus_majority"].min(),
+            0.013038992275684558,
+        )
+        self.assertAlmostEqual(
+            folds["macro_f1_delta_tfidf_minus_majority"].max(),
+            0.06746099636518982,
+        )
+
     def test_category_pet_and_selected_summaries_are_complete(self):
         categories = self.analysis["category_summary"]
         pets = self.analysis["pet_summary"]
@@ -72,6 +85,7 @@ class ErrorAnalysisTests(unittest.TestCase):
                 {path.name for path in outdir.iterdir()},
                 {
                     "model_summary.csv",
+                    "fold_comparison.csv",
                     "category_summary.csv",
                     "pet_summary.csv",
                     "changed_predictions.csv",
