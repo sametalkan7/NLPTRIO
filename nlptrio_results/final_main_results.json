@@ -1,0 +1,300 @@
+[
+  {
+    "system": "majority",
+    "display_name": "Majority class",
+    "n_seeds": 1,
+    "n_runs": 5,
+    "dev_macro_f1_mean": 0.3864345979089216,
+    "dev_macro_f1_std": 0.018575815288658645,
+    "test_oof_macro_f1_mean": 0.3742614949910095,
+    "test_oof_macro_f1_std_across_seeds": 0.0,
+    "per_seed_oof_macro_f1": {
+      "deterministic": 0.3742614949910095
+    },
+    "test_fold_macro_f1_mean": 0.3731487565456524,
+    "test_fold_macro_f1_std": 0.021093591379006797,
+    "pet_cluster_ci95": [
+      0.3543996136337539,
+      0.39504660211729375
+    ],
+    "class_0_precision": 0.0,
+    "class_0_recall": 0.0,
+    "class_0_f1": 0.0,
+    "class_1_precision": 0.5981116584564861,
+    "class_1_recall": 1.0,
+    "class_1_f1": 0.748522989982019,
+    "mean_confusion_matrix_0_1": [
+      [
+        0,
+        979
+      ],
+      [
+        0,
+        1457
+      ]
+    ],
+    "masked_test_diagnostic_macro_f1_mean": null,
+    "mean_abs_prob_change_mean": null,
+    "total_gpu_seconds": 0.0,
+    "mean_run_seconds": 0.0,
+    "peak_gpu_memory_gb": 0.0,
+    "gpu_name": "CPU"
+  },
+  {
+    "system": "tfidf_logreg",
+    "display_name": "TF-IDF + LogReg",
+    "n_seeds": 1,
+    "n_runs": 5,
+    "dev_macro_f1_mean": 0.4185397800379561,
+    "dev_macro_f1_std": 0.011199545680089304,
+    "test_oof_macro_f1_mean": 0.40874259839777083,
+    "test_oof_macro_f1_std_across_seeds": 0.0,
+    "per_seed_oof_macro_f1": {
+      "deterministic": 0.40874259839777083
+    },
+    "test_fold_macro_f1_mean": 0.40937364838530754,
+    "test_fold_macro_f1_std": 0.03996632998190745,
+    "pet_cluster_ci95": [
+      0.38456669914468933,
+      0.4347376356744783
+    ],
+    "class_0_precision": 0.5692307692307692,
+    "class_0_recall": 0.03779366700715015,
+    "class_0_f1": 0.07088122605363985,
+    "class_1_precision": 0.6026992830029524,
+    "class_1_recall": 0.9807824296499656,
+    "class_1_f1": 0.7466039707419018,
+    "mean_confusion_matrix_0_1": [
+      [
+        37,
+        942
+      ],
+      [
+        28,
+        1429
+      ]
+    ],
+    "masked_test_diagnostic_macro_f1_mean": null,
+    "mean_abs_prob_change_mean": null,
+    "total_gpu_seconds": 0.0,
+    "mean_run_seconds": 0.0,
+    "peak_gpu_memory_gb": 0.0,
+    "gpu_name": "CPU"
+  },
+  {
+    "system": "standard",
+    "display_name": "BERTurk Standard (0%)",
+    "mask_fraction": 0.0,
+    "n_seeds": 3,
+    "seeds": [
+      42,
+      123,
+      2026
+    ],
+    "n_runs": 15,
+    "dev_macro_f1_mean": 0.6908950856468205,
+    "dev_macro_f1_std": 0.053472798951598864,
+    "test_oof_macro_f1_mean": 0.6913067336119855,
+    "test_oof_macro_f1_std_across_seeds": 0.007592869521948335,
+    "per_seed_oof_macro_f1": {
+      "42": 0.6831584277415478,
+      "123": 0.6893243747667039,
+      "2026": 0.7014373983277048
+    },
+    "test_fold_macro_f1_mean": 0.6840898618943722,
+    "test_fold_macro_f1_std": 0.030692993236028785,
+    "pet_cluster_ci95": [
+      0.6474416049933926,
+      0.7288414477914609
+    ],
+    "class_0_precision": 0.6286722627578608,
+    "class_0_recall": 0.6404494382022472,
+    "class_0_f1": 0.6335885990538278,
+    "class_1_precision": 0.7551286117605978,
+    "class_1_recall": 0.7439945092656143,
+    "class_1_f1": 0.7490248681701432,
+    "mean_confusion_matrix_0_1": [
+      [
+        627.0,
+        352.0
+      ],
+      [
+        373.0,
+        1084.0
+      ]
+    ],
+    "masked_test_diagnostic_macro_f1_mean": 0.6814304477300763,
+    "mean_abs_prob_change_mean": 0.10437379748582419,
+    "total_gpu_seconds": 454.20290426699995,
+    "mean_run_seconds": 30.2801936178,
+    "peak_gpu_memory_gb": 2.1090216636657715,
+    "gpu_name": "NVIDIA A100-SXM4-40GB",
+    "best_epoch_distribution": {
+      "1": 1,
+      "2": 6,
+      "3": 8
+    }
+  },
+  {
+    "system": "uniform_15",
+    "display_name": "BERTurk Uniform 15%",
+    "mask_fraction": 0.15,
+    "n_seeds": 3,
+    "seeds": [
+      42,
+      123,
+      2026
+    ],
+    "n_runs": 15,
+    "dev_macro_f1_mean": 0.6958347074162007,
+    "dev_macro_f1_std": 0.046136165408254076,
+    "test_oof_macro_f1_mean": 0.6909705994684071,
+    "test_oof_macro_f1_std_across_seeds": 0.007995254166157985,
+    "per_seed_oof_macro_f1": {
+      "42": 0.6880522474068382,
+      "123": 0.7018901428126605,
+      "2026": 0.6829694081857225
+    },
+    "test_fold_macro_f1_mean": 0.6802385990611446,
+    "test_fold_macro_f1_std": 0.035084254780272335,
+    "pet_cluster_ci95": [
+      0.6499630193482445,
+      0.7273483387109101
+    ],
+    "class_0_precision": 0.625034961009871,
+    "class_0_recall": 0.6438542730677561,
+    "class_0_f1": 0.6342155870599578,
+    "class_1_precision": 0.7556104833107989,
+    "class_1_recall": 0.7401052390757265,
+    "class_1_f1": 0.7477256118768563,
+    "mean_confusion_matrix_0_1": [
+      [
+        630.3,
+        348.7
+      ],
+      [
+        378.7,
+        1078.3
+      ]
+    ],
+    "masked_test_diagnostic_macro_f1_mean": 0.6906322343047409,
+    "mean_abs_prob_change_mean": 0.10076369437927028,
+    "total_gpu_seconds": 451.40926068199997,
+    "mean_run_seconds": 30.09395071213333,
+    "peak_gpu_memory_gb": 2.108731746673584,
+    "gpu_name": "NVIDIA A100-SXM4-40GB",
+    "best_epoch_distribution": {
+      "1": 5,
+      "2": 5,
+      "3": 5
+    }
+  },
+  {
+    "system": "uniform",
+    "display_name": "BERTurk Uniform 30%",
+    "mask_fraction": 0.3,
+    "n_seeds": 3,
+    "seeds": [
+      42,
+      123,
+      2026
+    ],
+    "n_runs": 15,
+    "dev_macro_f1_mean": 0.6928540673312883,
+    "dev_macro_f1_std": 0.03936988773998353,
+    "test_oof_macro_f1_mean": 0.7028963805110723,
+    "test_oof_macro_f1_std_across_seeds": 0.004901783772293145,
+    "per_seed_oof_macro_f1": {
+      "42": 0.7017780546823023,
+      "123": 0.7093803418803419,
+      "2026": 0.6975307449705725
+    },
+    "test_fold_macro_f1_mean": 0.6938424952121162,
+    "test_fold_macro_f1_std": 0.028071056581166626,
+    "pet_cluster_ci95": [
+      0.6619369339016071,
+      0.7404692021636999
+    ],
+    "class_0_precision": 0.6471341464459656,
+    "class_0_recall": 0.6441947565543072,
+    "class_0_f1": 0.6445470784713364,
+    "class_1_precision": 0.7616621942410987,
+    "class_1_recall": 0.7620681766186227,
+    "class_1_f1": 0.7612456825508079,
+    "mean_confusion_matrix_0_1": [
+      [
+        630.7,
+        348.3
+      ],
+      [
+        346.7,
+        1110.3
+      ]
+    ],
+    "masked_test_diagnostic_macro_f1_mean": 0.692057447588548,
+    "mean_abs_prob_change_mean": 0.09884435655121665,
+    "total_gpu_seconds": 452.02608179799984,
+    "mean_run_seconds": 30.135072119866656,
+    "peak_gpu_memory_gb": 2.109973907470703,
+    "gpu_name": "NVIDIA A100-SXM4-40GB",
+    "best_epoch_distribution": {
+      "1": 2,
+      "2": 7,
+      "3": 6
+    }
+  },
+  {
+    "system": "ambiguity",
+    "display_name": "BERTurk Ambiguity-Aware 30%",
+    "mask_fraction": 0.3,
+    "n_seeds": 3,
+    "seeds": [
+      42,
+      123,
+      2026
+    ],
+    "n_runs": 15,
+    "dev_macro_f1_mean": 0.6862877348670913,
+    "dev_macro_f1_std": 0.04186136037561417,
+    "test_oof_macro_f1_mean": 0.7000853095334975,
+    "test_oof_macro_f1_std_across_seeds": 0.006256194133594,
+    "per_seed_oof_macro_f1": {
+      "42": 0.6915413252658826,
+      "123": 0.7063473260847146,
+      "2026": 0.702367277249895
+    },
+    "test_fold_macro_f1_mean": 0.6883899581694541,
+    "test_fold_macro_f1_std": 0.026094148289588538,
+    "pet_cluster_ci95": [
+      0.6605809195665818,
+      0.73560815398921
+    ],
+    "class_0_precision": 0.6300560541018764,
+    "class_0_recall": 0.6721144024514811,
+    "class_0_f1": 0.6496856357634092,
+    "class_1_precision": 0.7693502679438348,
+    "class_1_recall": 0.7334706016929765,
+    "class_1_f1": 0.7504849833035857,
+    "mean_confusion_matrix_0_1": [
+      [
+        658.0,
+        321.0
+      ],
+      [
+        388.3,
+        1068.7
+      ]
+    ],
+    "masked_test_diagnostic_macro_f1_mean": 0.6948522552717419,
+    "mean_abs_prob_change_mean": 0.09782033653054327,
+    "total_gpu_seconds": 451.2804647230007,
+    "mean_run_seconds": 30.085364314866712,
+    "peak_gpu_memory_gb": 2.109973907470703,
+    "gpu_name": "NVIDIA A100-SXM4-40GB",
+    "best_epoch_distribution": {
+      "1": 3,
+      "2": 7,
+      "3": 5
+    }
+  }
+]

@@ -1,0 +1,433 @@
+{
+  "focus_condition": "uniform",
+  "focus_display_name": "BERTurk Uniform 30%",
+  "system_error_counts": {
+    "tfidf_logreg": {
+      "total_errors": 970,
+      "false_positives": 942,
+      "false_negatives": 28,
+      "mode": "deterministic_oof"
+    },
+    "standard": {
+      "total_errors": 696,
+      "false_positives": 345,
+      "false_negatives": 351,
+      "unanimous_errors_all_seeds": 465,
+      "mean_errors_per_seed": 725.0,
+      "majority_vote_macro_f1": 0.7031407144277882,
+      "mode": "majority_vote_3_seeds"
+    },
+    "uniform_15": {
+      "total_errors": 713,
+      "false_positives": 345,
+      "false_negatives": 368,
+      "unanimous_errors_all_seeds": 425,
+      "mean_errors_per_seed": 727.3333333333334,
+      "majority_vote_macro_f1": 0.6967266513720539,
+      "mode": "majority_vote_3_seeds"
+    },
+    "uniform": {
+      "total_errors": 671,
+      "false_positives": 342,
+      "false_negatives": 329,
+      "unanimous_errors_all_seeds": 418,
+      "mean_errors_per_seed": 695.0,
+      "majority_vote_macro_f1": 0.7128839463799059,
+      "mode": "majority_vote_3_seeds"
+    },
+    "ambiguity": {
+      "total_errors": 686,
+      "false_positives": 329,
+      "false_negatives": 357,
+      "unanimous_errors_all_seeds": 445,
+      "mean_errors_per_seed": 709.3333333333334,
+      "majority_vote_macro_f1": 0.7084414184112069,
+      "mode": "majority_vote_3_seeds"
+    }
+  },
+  "focus_total_errors": 671,
+  "focus_false_positives": 342,
+  "focus_false_negatives": 329,
+  "selected_30_count": 30,
+  "category_counts_and_examples": [
+    {
+      "error_category": "false_positive / death",
+      "count": 124,
+      "source_id": 165,
+      "pet": "cennete gitmek",
+      "gold_label": 0,
+      "predicted_label": 1,
+      "tfidf_pred": 1,
+      "seeds_wrong": 3,
+      "fold": 1,
+      "text": "Terör araştırmacısı Neil Doyle baskında elde edilen fotoğraflar ve belgeleri İngiliz basınına aktardı. Buna göre okulda ayaklarından zincirlenen çocuklar intihar bombacısı olmaları için eğitiliyor, bu saldırılarda öldürülürse [PET_BOUNDARY]cennete gidecekleri[PET_BOUNDARY] söyleniyordu. Etiketler: haber , haberler , el kaide , çocok , intihar bombacısı , Somali"
+    },
+    {
+      "error_category": "false_negative / death",
+      "count": 84,
+      "source_id": 197,
+      "pet": "dört kollu",
+      "gold_label": 1,
+      "predicted_label": 0,
+      "tfidf_pred": 1,
+      "seeds_wrong": 3,
+      "fold": 0,
+      "text": "\"Önde iki tane uzun kolu var, arkada iki tane kısa kolu var beni götüren [PET_BOUNDARY]dört kollu[PET_BOUNDARY]nun… Üstelik kimsenin omzuna yük de olmuyor ; kendi gidiyor!\""
+    },
+    {
+      "error_category": "false_positive / bodily functions",
+      "count": 79,
+      "source_id": 29,
+      "pet": "aybaşı",
+      "gold_label": 0,
+      "predicted_label": 1,
+      "tfidf_pred": 1,
+      "seeds_wrong": 3,
+      "fold": 4,
+      "text": "[PET_BOUNDARY]Aybaşında[PET_BOUNDARY] maaşımı aldığım zaman ev gereksinimlerimiz için gerekli parayı eşime verirdim."
+    },
+    {
+      "error_category": "false_negative / employment/finances",
+      "count": 75,
+      "source_id": 201,
+      "pet": "ekonomik",
+      "gold_label": 1,
+      "predicted_label": 0,
+      "tfidf_pred": 1,
+      "seeds_wrong": 3,
+      "fold": 3,
+      "text": "Resmi açılış öncesinde fuardaki araçlar basın mensuplarına tanıtıldı. Dünya devi firmalar hem [PET_BOUNDARY]ekonomik[PET_BOUNDARY] hem de doğayı koruyan yeni modelleri ile fuarda boy gösteriyor. Fuarın en ilgi çekici tarafı çoğu üretici firmanın henüz daha piyasaya sürmediği konsept araba dizaynları. Fuarda ayrıca dünya çapında hasılat rekorları kıran ünlü James Bond filmlerinin son serisi olan \"Spectre\"de Bond’un kullanması için üretilen ve sadece dünyada 3 adet olan Austin Martin ziyaretçilerin ilgi odağı."
+    },
+    {
+      "error_category": "false_positive / sexual activity",
+      "count": 53,
+      "source_id": 126,
+      "pet": "birlikte olmak",
+      "gold_label": 0,
+      "predicted_label": 1,
+      "tfidf_pred": 1,
+      "seeds_wrong": 3,
+      "fold": 1,
+      "text": "Üç aydır [PET_BOUNDARY]birlikte olan[PET_BOUNDARY] Çelik ve Çakan çifti dün Bursa’nın Nilüfer ilçesinde yıldırım nikâhıyla dünyaevine girdi. Çelik’in şahitliğini Hasan Acar, Bedi Erim ve Uğur Bükümcü, damat Çakan’ın ise nikâh şahitliğini Sedef Bükümcü, Ertuğrul Yıldız ve Emine Ertürk yaptı. Nikâhta Çelik’in gelinlik giymemesi dikkat çekerken, genç oyuncunun hamile olduğu için çiftin yıldırım nikâhıyla evlendiği iddia edildi."
+    },
+    {
+      "error_category": "false_negative / physical/mental attributes",
+      "count": 51,
+      "source_id": 300,
+      "pet": "göğüs",
+      "gold_label": 1,
+      "predicted_label": 0,
+      "tfidf_pred": 1,
+      "seeds_wrong": 3,
+      "fold": 1,
+      "text": "\"Yuh\" lama eyleminin ardından protesto edilen Antalya Vali Yardımcısı Metin Borazan, fotoğrafta vitrin mankenlerinden birinin kalçasını, birinin de [PET_BOUNDARY]göğsünü[PET_BOUNDARY] tutarken görünüyor. İddiaya göre bu fotoğraf Borazan'ın Facebook sayfasında yer alıyor. Milliyet'in haberine göre dün YGS'deki şifre iddialarını protesto için yürüyüş düzenleyen grubu tesadüfen gören Antalya Vali Yardımcısı Metin Borazan'ın elindeki fotoğraf makinesi ile bir süre grubun resimlerini çektikten sonra \"Yuh\" diye bağırmıştı."
+    },
+    {
+      "error_category": "false_negative / misc.",
+      "count": 49,
+      "source_id": 1394,
+      "pet": "iyi saatte olsunlar",
+      "gold_label": 1,
+      "predicted_label": 0,
+      "tfidf_pred": 1,
+      "seeds_wrong": 3,
+      "fold": 4,
+      "text": "ve şöyle diyordu \"Biri de çıkıp demiyor ki iyi ki varsın Eren\". Bu kanın Eren'e bulaşmasını kimse istemedi mi sizce? [PET_BOUNDARY]İyi saatte olsunlardan[PET_BOUNDARY] korkup adını söylemeden üç harfliler deyip geçiştirenler misali cinden şeytandan daha melun PKK'yı telaffuz bile"
+    },
+    {
+      "error_category": "false_negative / bodily functions",
+      "count": 41,
+      "source_id": 69,
+      "pet": "beklemek",
+      "gold_label": 1,
+      "predicted_label": 0,
+      "tfidf_pred": 1,
+      "seeds_wrong": 3,
+      "fold": 0,
+      "text": "ABD'de yayımlanan Star dergisi, bebek [PET_BOUNDARY]beklediği[PET_BOUNDARY] bilinen çiftin mutluluğunun bugünlerde ikiye katlandığını yazdı. 47 yaşındaki Preston ve 56 yaşındaki Travolta'nın 10 yaşında Ella adlı bir kızları var. Travolta'nın uzun süredir hasta olan oğlu Jett, geçen yıl Bahamalar'da tatildeyken yaşamını yitirmişti."
+    },
+    {
+      "error_category": "false_positive / physical/mental attributes",
+      "count": 34,
+      "source_id": 3,
+      "pet": "akıl hastası",
+      "gold_label": 0,
+      "predicted_label": 1,
+      "tfidf_pred": 1,
+      "seeds_wrong": 3,
+      "fold": 2,
+      "text": "İSTANBUL DHA Anadolu 40. Asliye Ceza Mahkemesi’nde görülen davanın 2. duruşmada tutuksuz sanık Abdullah Çakıroğlu ve mağdur Ayşegül Terzi’yi avukatları temsil etti. Sanığın tutuklanma talebini reddeden mahkeme Çakıroğlu’nun [PET_BOUNDARY]akıl hastası[PET_BOUNDARY] olup olmadığının tespit edilmesi için 3 haftayı geçmemek üzere gözlem altına alınmasına karar verdi. Duruşma 18 Ocak 2017’ye ertelendi. Etiketler: Anadolu , çekmeköy"
+    },
+    {
+      "error_category": "false_positive / illness",
+      "count": 17,
+      "source_id": 1054,
+      "pet": "amansız hastalık",
+      "gold_label": 0,
+      "predicted_label": 1,
+      "tfidf_pred": 1,
+      "seeds_wrong": 3,
+      "fold": 0,
+      "text": "olacak veremin halk arasındaki bir adı da \"İnce Maraz\"dır. Ne hazindir ki Ocaklı'ya doktorlar,günümüzün bir başka [PET_BOUNDARY]amansız hastalığı[PET_BOUNDARY] olan Kanser teşhisini koydular ve bir yılı aşkın süre bu hastalıkla mücadele etmek durumunda kaldı. Şakacı bir"
+    },
+    {
+      "error_category": "false_positive / employment/finances",
+      "count": 15,
+      "source_id": 474,
+      "pet": "ihtiyaç sahibi",
+      "gold_label": 0,
+      "predicted_label": 1,
+      "tfidf_pred": 1,
+      "seeds_wrong": 3,
+      "fold": 3,
+      "text": "Ayrıca isteyenler, bu kolileri Kızılay aracılığıyla [PET_BOUNDARY]ihtiyaç sahiplerine[PET_BOUNDARY] ulaştırabiliyor. 12 çeşitten oluşan ‘Bereket’ kolisinin fiyatı 21.90 lira, 17 çeşitten oluşan ‘Lezzet’ kolisi 32.90 lira ve 22 çeşitten oluşan ‘Ziyafet’ kolisinin fiyatı ise 44.90 lira. Etiketler: Migros , Kızılay , Ramazan"
+    },
+    {
+      "error_category": "false_negative / sexual activity",
+      "count": 14,
+      "source_id": 284,
+      "pet": "fındık kırmak",
+      "gold_label": 1,
+      "predicted_label": 0,
+      "tfidf_pred": 1,
+      "seeds_wrong": 3,
+      "fold": 4,
+      "text": "Yarın öbür gün başka [PET_BOUNDARY]fındıklar kırdığıda[PET_BOUNDARY] ortaya çıkarsa şaşırmayın."
+    },
+    {
+      "error_category": "false_positive / misc.",
+      "count": 13,
+      "source_id": 1416,
+      "pet": "iyi saatte olsunlar",
+      "gold_label": 0,
+      "predicted_label": 1,
+      "tfidf_pred": 1,
+      "seeds_wrong": 3,
+      "fold": 4,
+      "text": "islamator diyorum böyle yazarlara. Kendisi için istedigi gücü, mevkiyi kadinlara çok görmek... Burasi çok sakat [PET_BOUNDARY]iyi saatte olsunlar[PET_BOUNDARY], ergenekon filan bahane. Yesil soslu ulus devlet projesi bu. Kadinlara ragmen kadinlarin iyiligini(!) istiyor."
+    },
+    {
+      "error_category": "false_negative / substances",
+      "count": 10,
+      "source_id": 623,
+      "pet": "madde",
+      "gold_label": 1,
+      "predicted_label": 0,
+      "tfidf_pred": 1,
+      "seeds_wrong": 3,
+      "fold": 3,
+      "text": ",Oyuncu Düzyatan, İstanbul 27. Sulh Ceza Mahkemesi’nde, kullanmak için uyuşturucu ve uyarıcı [PET_BOUNDARY]madde[PET_BOUNDARY] satın almak ve bulundurmak suçundan 2 yıla kadar hapisle yargılandığı davadan beraat etti. Engin Altan Düzyatan'ın şahıslara esrar kullanılması için yer temin ettiği iddia edilmiş ayrıca esrar almak için kendisi gidemediği zaman şoförünü gönderdiği öne sürülmüştü."
+    },
+    {
+      "error_category": "false_positive / substances",
+      "count": 7,
+      "source_id": 651,
+      "pet": "madde",
+      "gold_label": 0,
+      "predicted_label": 1,
+      "tfidf_pred": 1,
+      "seeds_wrong": 3,
+      "fold": 3,
+      "text": "TFF, Nelson yaşamını yitirmesinin ardından formalarının altına Mandela tişörtü giyen iki yıldızı PFDK'ya sevk etti. Sporx'in haberine göre, TFF bugün 10.20'de Drogba ve Eboue'yi Futbol Oyun Kuralları Kural 4 ve Futbol Disiplin Talimatı [PET_BOUNDARY]madde[PET_BOUNDARY] 45'e aykırılıktan Profesyonel Disiplin Kurulu'na sevk etti. YILDIRIM DEMİRÖREN'E ABD'DEN ŞOK..."
+    },
+    {
+      "error_category": "false_negative / politics",
+      "count": 3,
+      "source_id": 294,
+      "pet": "gelişmekte olan ülke",
+      "gold_label": 1,
+      "predicted_label": 0,
+      "tfidf_pred": 1,
+      "seeds_wrong": 3,
+      "fold": 4,
+      "text": "İZMİR Milliyet Menemen Belediye Başkanı Tahir Şahin, \"[PET_BOUNDARY]Gelişmekte olan ülke[PET_BOUNDARY]lere ve bireylere yardım etmek bizim özelliğimiz olduğu için teklifi hiç düşünmeden kabul ettik. Bu eğitimin başka bir önemi de toprak sanatında ilçemizin ne kadar ileri bir düzeyde olduğunun göstergesidir. Bizim için en büyük onur, burada öğrendiklerini kendi ülkelerinde uygulamaları ve başkalarına da öğretmeleri olacak\" dedi. Etiketler: haber , haberler ,"
+    },
+    {
+      "error_category": "false_negative / illness",
+      "count": 2,
+      "source_id": 1368,
+      "pet": "ince hastalık",
+      "gold_label": 1,
+      "predicted_label": 0,
+      "tfidf_pred": 1,
+      "seeds_wrong": 2,
+      "fold": 3,
+      "text": ", vatan, eşitlik, adalet, medeniyet, millet, kanun, irade, medeniyet resulü, adl-ü hak, ahali-i fazl, ehl-i cehl, [PET_BOUNDARY]ince hastalık[PET_BOUNDARY] gibi temalar şiirin konusu olmaya başlamıştır. Yeni edebiyatta tema bağlamında incelenmesi gereken ilk konu '"
+    }
+  ],
+  "by_topic_comparison": [
+    {
+      "topic": "bodily functions",
+      "total_sentences": 567,
+      "tfidf_errors": 258,
+      "standard_errors": 118,
+      "focus_errors": 120,
+      "net_reduction_vs_tfidf": 138,
+      "pct_reduction_vs_tfidf": 53.5
+    },
+    {
+      "topic": "death",
+      "total_sentences": 750,
+      "tfidf_errors": 292,
+      "standard_errors": 221,
+      "focus_errors": 208,
+      "net_reduction_vs_tfidf": 84,
+      "pct_reduction_vs_tfidf": 28.8
+    },
+    {
+      "topic": "employment/finances",
+      "total_sentences": 205,
+      "tfidf_errors": 77,
+      "standard_errors": 94,
+      "focus_errors": 90,
+      "net_reduction_vs_tfidf": -13,
+      "pct_reduction_vs_tfidf": -16.9
+    },
+    {
+      "topic": "illness",
+      "total_sentences": 65,
+      "tfidf_errors": 17,
+      "standard_errors": 18,
+      "focus_errors": 19,
+      "net_reduction_vs_tfidf": -2,
+      "pct_reduction_vs_tfidf": -11.8
+    },
+    {
+      "topic": "misc.",
+      "total_sentences": 198,
+      "tfidf_errors": 86,
+      "standard_errors": 61,
+      "focus_errors": 62,
+      "net_reduction_vs_tfidf": 24,
+      "pct_reduction_vs_tfidf": 27.9
+    },
+    {
+      "topic": "physical/mental attributes",
+      "total_sentences": 285,
+      "tfidf_errors": 111,
+      "standard_errors": 86,
+      "focus_errors": 85,
+      "net_reduction_vs_tfidf": 26,
+      "pct_reduction_vs_tfidf": 23.4
+    },
+    {
+      "topic": "politics",
+      "total_sentences": 11,
+      "tfidf_errors": 7,
+      "standard_errors": 4,
+      "focus_errors": 3,
+      "net_reduction_vs_tfidf": 4,
+      "pct_reduction_vs_tfidf": 57.1
+    },
+    {
+      "topic": "sexual activity",
+      "total_sentences": 272,
+      "tfidf_errors": 83,
+      "standard_errors": 60,
+      "focus_errors": 67,
+      "net_reduction_vs_tfidf": 16,
+      "pct_reduction_vs_tfidf": 19.3
+    },
+    {
+      "topic": "substances",
+      "total_sentences": 83,
+      "tfidf_errors": 39,
+      "standard_errors": 34,
+      "focus_errors": 17,
+      "net_reduction_vs_tfidf": 22,
+      "pct_reduction_vs_tfidf": 56.4
+    }
+  ],
+  "transitions_vs_tfidf": {
+    "both_correct": 1144,
+    "fixed_by_final_berturk": 621,
+    "broken_by_final_berturk": 322,
+    "both_wrong": 349
+  },
+  "transitions_standard_vs_uniform": {
+    "both_correct": 1616,
+    "fixed_by_uniform_30": 149,
+    "broken_by_uniform_30": 124,
+    "both_wrong": 547
+  },
+  "pet_label_type_breakdown": {
+    "dual_label_pet": {
+      "n_sentences": 2146,
+      "tfidf_error_rate": 0.4483,
+      "focus_error_rate": 0.3062,
+      "focus_errors": 657
+    },
+    "single_label_pet": {
+      "n_sentences": 290,
+      "tfidf_error_rate": 0.0276,
+      "focus_error_rate": 0.0483,
+      "focus_errors": 14
+    }
+  },
+  "hardest_pets_for_focus": [
+    {
+      "PET": "apartman görevlisi",
+      "CATEGORY": "employment/finances",
+      "n_sentences": 10,
+      "dual_label": false,
+      "tfidf_acc": 1.0,
+      "uniform_acc": 0.2
+    },
+    {
+      "PET": "eli sıkı",
+      "CATEGORY": "physical/mental attributes",
+      "n_sentences": 17,
+      "dual_label": true,
+      "tfidf_acc": 0.7058823529411765,
+      "uniform_acc": 0.29411764705882354
+    },
+    {
+      "PET": "muhtaç",
+      "CATEGORY": "employment/finances",
+      "n_sentences": 3,
+      "dual_label": false,
+      "tfidf_acc": 0.3333333333333333,
+      "uniform_acc": 0.3333333333333333
+    },
+    {
+      "PET": "akıl hastası",
+      "CATEGORY": "physical/mental attributes",
+      "n_sentences": 7,
+      "dual_label": true,
+      "tfidf_acc": 0.42857142857142855,
+      "uniform_acc": 0.42857142857142855
+    },
+    {
+      "PET": "uyutmak",
+      "CATEGORY": "death",
+      "n_sentences": 64,
+      "dual_label": true,
+      "tfidf_acc": 0.375,
+      "uniform_acc": 0.453125
+    },
+    {
+      "PET": "abdest bozmak",
+      "CATEGORY": "bodily functions",
+      "n_sentences": 52,
+      "dual_label": true,
+      "tfidf_acc": 0.5192307692307693,
+      "uniform_acc": 0.4807692307692308
+    },
+    {
+      "PET": "yoksul",
+      "CATEGORY": "employment/finances",
+      "n_sentences": 42,
+      "dual_label": true,
+      "tfidf_acc": 0.9047619047619048,
+      "uniform_acc": 0.5
+    },
+    {
+      "PET": "yatmak",
+      "CATEGORY": "sexual activity",
+      "n_sentences": 14,
+      "dual_label": true,
+      "tfidf_acc": 0.35714285714285715,
+      "uniform_acc": 0.5
+    }
+  ]
+}

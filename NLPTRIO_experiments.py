@@ -503,7 +503,7 @@ def paired_bootstrap(predictions, cond_a, cond_b, iters=2000, seed=7):
         "comparison": f"{cond_b} minus {cond_a}",
         "cond_a": cond_a,
         "cond_b": cond_b,
-        "seeds": seeds,
+        "seeds": [int(s) for s in seeds],
         "n_pets": len(pet_ids),
         "bootstrap_iterations": iters,
         "bootstrap_seed": seed,
@@ -725,7 +725,7 @@ def main():
         print("\n=== FULL OOF SCORES ===", flush=True)
         print(json.dumps(totals, indent=2, ensure_ascii=False), flush=True)
         print("\n=== PAIRED PET-CLUSTER BOOTSTRAP ===", flush=True)
-        print(json.dumps(comparisons, indent=2, ensure_ascii=False), flush=True)
+        print(json.dumps(comparisons, indent=2, ensure_ascii=False, default=lambda x: x.item() if hasattr(x, "item") else str(x)), flush=True)
     else:
         print("PILOT COMPLETE: use berturk_runs.json for actual dev numbers.", flush=True)
 

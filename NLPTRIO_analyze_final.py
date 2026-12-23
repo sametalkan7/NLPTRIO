@@ -249,7 +249,7 @@ def make_figures(fig_dir: Path, main_rows: list, paired_with_draws: list, error_
     ax.set_yticks(y_pos)
     ax.set_yticklabels(labels, fontsize=10, color="#16344E", fontweight="bold")
     ax.invert_yaxis()
-    ax.set_xlim(0.25, min(1.0, max(r["pet_cluster_ci95"][1] for r in main_rows) + 0.10))
+    ax.set_xlim(0.25, min(1.0, max(r["pet_cluster_ci95"][1] for r in main_rows) + 0.20))
     ax.set_xlabel("Pooled Out-of-Fold Held-Out Test Macro-F1 (with 95% PET-Cluster Bootstrap CI)", fontsize=10, color="#16344E")
     ax.set_title("Held-Out Unseen-PET Performance Across Baselines and BERTurk Conditions", fontsize=12, fontweight="bold", color=NAVY, pad=10)
     ax.grid(axis="y", visible=False)
@@ -272,7 +272,7 @@ def make_figures(fig_dir: Path, main_rows: list, paired_with_draws: list, error_
     # Figure 2: Paired PET-cluster bootstrap differences (BERTurk vs BERTurk)
     bert_pairs = [p for p in paired_with_draws if p["cond_a"] != "tfidf_logreg"]
     if bert_pairs:
-        fig, ax = plt.subplots(figsize=(8.8, 3.8), dpi=300)
+        fig, ax = plt.subplots(figsize=(9.0, 4.1), dpi=300)
         p_labels = [
             f"{CONDITION_LABELS.get(p['cond_b'], p['cond_b']).replace('BERTurk ', '')}\nminus {CONDITION_LABELS.get(p['cond_a'], p['cond_a']).replace('BERTurk ', '')}"
             for p in bert_pairs
@@ -291,19 +291,20 @@ def make_figures(fig_dir: Path, main_rows: list, paired_with_draws: list, error_
                 f"{obs:+.4f}  [{lo:+.4f}, {hi:+.4f}]",
                 va="center",
                 ha="left",
-                fontsize=9.2,
+                fontsize=9.0,
                 color="#16344E",
                 fontweight="bold",
+                bbox={"facecolor": "white", "edgecolor": "none", "pad": 1.2, "alpha": 0.9},
             )
         ax.set_yticks(y_pos)
-        ax.set_yticklabels(p_labels, fontsize=9.5, color="#16344E", fontweight="bold")
+        ax.set_yticklabels(p_labels, fontsize=9.3, color="#16344E", fontweight="bold")
         ax.invert_yaxis()
-        min_x = min(min(p["ci95_lower"] for p in bert_pairs) - 0.015, -0.025)
-        max_x = max(max(p["ci95_upper"] for p in bert_pairs) + 0.045, 0.045)
+        min_x = min(min(p["ci95_lower"] for p in bert_pairs) - 0.012, -0.025)
+        max_x = max(max(p["ci95_upper"] for p in bert_pairs) + 0.042, 0.072)
         ax.set_xlim(min_x, max_x)
-        ax.set_xlabel("Paired Difference in Held-Out Test Macro-F1 (95% PET-Cluster Bootstrap CI)", fontsize=9.8, color="#16344E")
-        ax.set_title("Paired Controlled Comparisons Between Masking Strategies (3 Seeds, 70 PET Clusters)", fontsize=11.5, fontweight="bold", color=NAVY, pad=10)
-        ax.legend(loc="lower right", frameon=True, facecolor="white", fontsize=8.8)
+        ax.set_xlabel("Paired Difference in Held-Out Test Macro-F1 (95% PET-Cluster Bootstrap CI)", fontsize=9.6, color="#16344E")
+        ax.set_title("Paired Controlled Comparisons Between Masking Strategies (3 Seeds, 70 PETs)", fontsize=11.0, fontweight="bold", color=NAVY, pad=26)
+        ax.legend(loc="upper center", bbox_to_anchor=(0.5, 1.13), ncol=2, frameon=True, facecolor="white", fontsize=8.8)
         ax.grid(axis="y", visible=False)
         fig.tight_layout()
         fig.savefig(fig_dir / "fig2_paired_deltas.png", dpi=300, bbox_inches="tight")
@@ -312,7 +313,7 @@ def make_figures(fig_dir: Path, main_rows: list, paired_with_draws: list, error_
     # Figure 3: Ablation & Context Sensitivity (Unmasked Test F1 vs Masked-Test Diagnostic F1)
     bert_rows = [r for r in main_rows if r["system"] in ("standard", "uniform_15", "uniform", "ambiguity")]
     if bert_rows:
-        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 4.0), dpi=300)
+        fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(10.2, 4.1), dpi=300)
         x = np.arange(len(bert_rows))
         short_names = [
             r["display_name"].replace("BERTurk ", "").replace("Ambiguity-Aware 30%", "Ambiguity\n30%").replace("Standard (0%)", "Standard\n(0%)").replace("Uniform 15%", "Uniform\n15%").replace("Uniform 30%", "Uniform\n30%")
@@ -320,29 +321,29 @@ def make_figures(fig_dir: Path, main_rows: list, paired_with_draws: list, error_
         ]
         unmasked = [r["test_oof_macro_f1_mean"] for r in bert_rows]
         masked_diag = [r.get("masked_test_diagnostic_macro_f1_mean", 0.0) for r in bert_rows]
-        w = 0.35
-        b1 = ax1.bar(x - w / 2, unmasked, w, label="Unmasked Test (Primary)", color=NAVY)
-        b2 = ax1.bar(x + w / 2, masked_diag, w, label="Test PET Masked (Diagnostic)", color=TEAL)
+        w = 0.37
+        b1 = ax1.bar(x - w / 2 - 0.01, unmasked, w, label="Unmasked Test (Primary)", color=NAVY)
+        b2 = ax1.bar(x + w / 2 + 0.01, masked_diag, w, label="Test PET Masked (Diagnostic)", color=TEAL)
         ax1.set_xticks(x)
         ax1.set_xticklabels(short_names, fontsize=9, fontweight="bold", color="#16344E")
-        ax1.set_ylim(0.45, min(1.0, max(max(unmasked), max(masked_diag)) + 0.12))
+        ax1.set_ylim(0.55, 0.785)
         ax1.set_ylabel("Macro-F1", fontsize=9.5, color="#16344E")
-        ax1.set_title("Unmasked vs. PET-Masked Test Performance", fontsize=10.5, fontweight="bold", color=NAVY)
-        ax1.legend(loc="lower right", fontsize=8.3, frameon=True)
+        ax1.set_title("Unmasked vs. PET-Masked Test Performance", fontsize=10.5, fontweight="bold", color=NAVY, pad=10)
+        ax1.legend(loc="upper center", ncol=1, fontsize=8.4, frameon=True, facecolor="white")
         ax1.grid(axis="x", visible=False)
         for b in list(b1) + list(b2):
-            ax1.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.008, f"{b.get_height():.3f}", ha="center", va="bottom", fontsize=8, fontweight="bold", color="#16344E")
+            ax1.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.004, f"{b.get_height():.3f}", ha="center", va="bottom", fontsize=7.6, fontweight="bold", color="#16344E")
 
         prob_shifts = [r.get("mean_abs_prob_change_mean", 0.0) for r in bert_rows]
         b3 = ax2.bar(x, prob_shifts, width=0.48, color=[NAVY, BLUE, TEAL, AMBER][: len(bert_rows)])
         ax2.set_xticks(x)
         ax2.set_xticklabels(short_names, fontsize=9, fontweight="bold", color="#16344E")
-        ax2.set_ylim(0, max(prob_shifts) * 1.28 + 0.02)
+        ax2.set_ylim(0, max(prob_shifts) * 1.30 + 0.01)
         ax2.set_ylabel("Mean |Δ P(euphemistic)| when Test PET Masked", fontsize=9, color="#16344E")
-        ax2.set_title("Target-Identity Sensitivity at Inference", fontsize=10.5, fontweight="bold", color=NAVY)
+        ax2.set_title("Target-Identity Sensitivity at Inference", fontsize=10.5, fontweight="bold", color=NAVY, pad=10)
         ax2.grid(axis="x", visible=False)
         for b in b3:
-            ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.004, f"{b.get_height():.3f}", ha="center", va="bottom", fontsize=8.5, fontweight="bold", color="#16344E")
+            ax2.text(b.get_x() + b.get_width() / 2, b.get_height() + 0.003, f"{b.get_height():.3f}", ha="center", va="bottom", fontsize=8.5, fontweight="bold", color="#16344E")
 
         fig.tight_layout()
         fig.savefig(fig_dir / "fig3_ablation_context.png", dpi=300, bbox_inches="tight")
@@ -369,6 +370,7 @@ def make_figures(fig_dir: Path, main_rows: list, paired_with_draws: list, error_
         b_fn = ax1.bar(x + w / 2, fns, w, label="False Negatives (1→0)", color=AMBER)
         ax1.set_xticks(x)
         ax1.set_xticklabels(comp_sys, fontsize=8.8, fontweight="bold", color="#16344E")
+        ax1.set_ylim(0, max(fps + fns) * 1.15)
         ax1.set_ylabel("Held-Out Test Errors (n / 2,436)", fontsize=9, color="#16344E")
         ax1.set_title("Error Balance: FP vs. FN", fontsize=10.5, fontweight="bold", color=NAVY)
         ax1.legend(fontsize=8.2, frameon=True)
@@ -446,7 +448,10 @@ def main():
             continue
         seed_map = sys_seed_frames[sys_name]
         seeds = sorted(seed_map.keys())
-        ci_lo, ci_hi, _ = single_system_pet_bootstrap(seed_map, pet_ids, iters=2000, seed=742)
+        if sys_name in ("majority", "tfidf_logreg") and sys_name in base_summary and "pooled_95pct_pet_cluster_CI" in base_summary[sys_name]:
+            ci_lo, ci_hi = [float(x) for x in base_summary[sys_name]["pooled_95pct_pet_cluster_CI"]]
+        else:
+            ci_lo, ci_hi, _ = single_system_pet_bootstrap(seed_map, pet_ids, iters=2000, seed=742)
 
         if sys_name in ("majority", "tfidf_logreg"):
             f0 = seed_map[0]
