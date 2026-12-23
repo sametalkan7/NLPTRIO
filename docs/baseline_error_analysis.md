@@ -75,11 +75,15 @@ This report is generated deterministically from the committed out-of-fold predic
 - Unique source rows: 30
 - False positives: 21
 - False negatives: 9
+- Coverage of all false positives: 2.23%
+- Coverage of all false negatives: 32.14%
+- False-negative share: 30.00% in the selected set vs 2.89% among all TF-IDF errors (10.39× enrichment)
 - Topic counts: {"bodily functions": 6, "death": 7, "employment/finances": 3, "illness": 2, "misc.": 4, "physical/mental attributes": 4, "politics": 2, "substances": 2}
+- Error topics absent from the selected set: sexual activity
 
 ## Interpretation guardrails
 
 - The dataset topic is metadata, not a verified causal error explanation.
 - Per-PET scores can be unstable for small groups and must be read with `n_examples` and label counts.
-- The selected 30 rows are a curated inspection set, not a random sample.
+- The selected 30 rows are a curated inspection set, not a random sample; false negatives are intentionally overrepresented.
 - BERTurk pilot validation values and these baseline out-of-fold test values use different evaluation stages and must not be compared as if they were one controlled test.

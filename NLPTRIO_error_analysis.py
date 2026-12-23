@@ -225,18 +225,40 @@ def selected_sample_summary(selected_path, predictions):
     ]
     if not selected["source_id"].isin(source_errors["ID"]).all():
         raise ValueError("Selected-error rows are not traceable to TF-IDF errors")
+    selected_false_positives = int(
+        selected["error_direction"].eq("false_positive").sum()
+    )
+    selected_false_negatives = int(
+        selected["error_direction"].eq("false_negative").sum()
+    )
+    all_false_positives = int(source_errors["error_type"].eq("false_positive").sum())
+    all_false_negatives = int(source_errors["error_type"].eq("false_negative").sum())
+    selected_fn_share = selected_false_negatives / len(selected)
+    all_fn_share = all_false_negatives / len(source_errors)
+    all_topics = set(source_errors["CATEGORY"])
+    selected_topics = set(selected["dataset_topic"])
     return {
         "n_selected": int(len(selected)),
         "unique_source_ids": int(selected["source_id"].nunique()),
-        "false_positives": int(selected["error_direction"].eq("false_positive").sum()),
-        "false_negatives": int(selected["error_direction"].eq("false_negative").sum()),
+        "false_positives": selected_false_positives,
+        "false_negatives": selected_false_negatives,
         "topics": {
             str(key): int(value)
             for key, value in selected["dataset_topic"].value_counts().items()
         },
+        "missing_error_topics": sorted(all_topics - selected_topics),
         "selection_fraction_of_all_tfidf_errors": float(
             len(selected) / len(source_errors)
         ),
+        "false_positive_coverage": float(
+            selected_false_positives / all_false_positives
+        ),
+        "false_negative_coverage": float(
+            selected_false_negatives / all_false_negatives
+        ),
+        "false_negative_share_selected": float(selected_fn_share),
+        "false_negative_share_all_errors": float(all_fn_share),
+        "false_negative_enrichment": float(selected_fn_share / all_fn_share),
     }
 
 
@@ -304,13 +326,17 @@ This report is generated deterministically from the committed out-of-fold predic
 - Unique source rows: {selected['unique_source_ids']}
 - False positives: {selected['false_positives']}
 - False negatives: {selected['false_negatives']}
+- Coverage of all false positives: {selected['false_positive_coverage']:.2%}
+- Coverage of all false negatives: {selected['false_negative_coverage']:.2%}
+- False-negative share: {selected['false_negative_share_selected']:.2%} in the selected set vs {selected['false_negative_share_all_errors']:.2%} among all TF-IDF errors ({selected['false_negative_enrichment']:.2f}× enrichment)
 - Topic counts: {json.dumps(selected['topics'], ensure_ascii=False, sort_keys=True)}
+- Error topics absent from the selected set: {', '.join(selected['missing_error_topics']) or 'none'}
 
 ## Interpretation guardrails
 
 - The dataset topic is metadata, not a verified causal error explanation.
 - Per-PET scores can be unstable for small groups and must be read with `n_examples` and label counts.
-- The selected 30 rows are a curated inspection set, not a random sample.
+- The selected 30 rows are a curated inspection set, not a random sample; false negatives are intentionally overrepresented.
 - BERTurk pilot validation values and these baseline out-of-fold test values use different evaluation stages and must not be compared as if they were one controlled test.
 """
 

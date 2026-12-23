@@ -22,6 +22,14 @@
       "illness": 2,
       "substances": 2
     },
-    "selection_fraction_of_all_tfidf_errors": 0.030927835051546393
+    "missing_error_topics": [
+      "sexual activity"
+    ],
+    "selection_fraction_of_all_tfidf_errors": 0.030927835051546393,
+    "false_positive_coverage": 0.022292993630573247,
+    "false_negative_coverage": 0.32142857142857145,
+    "false_negative_share_selected": 0.3,
+    "false_negative_share_all_errors": 0.0288659793814433,
+    "false_negative_enrichment": 10.392857142857142
   }
 }

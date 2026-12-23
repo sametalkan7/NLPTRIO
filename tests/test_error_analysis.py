@@ -55,6 +55,12 @@ class ErrorAnalysisTests(unittest.TestCase):
         self.assertEqual(selected["unique_source_ids"], 30)
         self.assertEqual(selected["false_positives"], 21)
         self.assertEqual(selected["false_negatives"], 9)
+        self.assertAlmostEqual(selected["false_positive_coverage"], 21 / 942)
+        self.assertAlmostEqual(selected["false_negative_coverage"], 9 / 28)
+        self.assertAlmostEqual(selected["false_negative_share_selected"], 9 / 30)
+        self.assertAlmostEqual(selected["false_negative_share_all_errors"], 28 / 970)
+        self.assertGreater(selected["false_negative_enrichment"], 10)
+        self.assertEqual(selected["missing_error_topics"], ["sexual activity"])
 
     def test_writer_creates_deterministic_outputs_and_guardrails(self):
         with tempfile.TemporaryDirectory() as directory:
@@ -76,6 +82,7 @@ class ErrorAnalysisTests(unittest.TestCase):
             self.assertIn("TF-IDF changes only **65 / 2436**", text)
             self.assertIn("descriptive", text)
             self.assertIn("do **not** establish why a model failed", text)
+            self.assertIn("10.39× enrichment", text)
 
             committed_outdir = ROOT / "nlptrio_results" / "error_analysis"
             for generated in outdir.iterdir():
