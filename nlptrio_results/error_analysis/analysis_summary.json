@@ -7,6 +7,12 @@
     "prediction_changes": 65,
     "net_error_reduction": 9
   },
+  "pet_changes": {
+    "pets_with_fewer_errors": 12,
+    "pets_with_same_errors": 47,
+    "pets_with_more_errors": 11,
+    "net_error_delta": -9
+  },
   "selected_sample": {
     "n_selected": 30,
     "unique_source_ids": 30,

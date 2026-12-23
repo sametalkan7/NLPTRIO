@@ -8,6 +8,7 @@ This report is generated deterministically from the committed out-of-fold predic
 - TF-IDF changes only **65 / 2436** majority decisions.
 - Those changes fix **37** examples and break **28**, for a net reduction of **9** errors.
 - TF-IDF macro-F1 is higher in **5 / 5** grouped folds; the fold deltas range from `0.0130` to `0.0675`.
+- PET error counts decrease for **12** groups, stay unchanged for **47**, and increase for **11**.
 - TF-IDF still makes **970** errors: 942 false positives and 28 false negatives.
 - The manually selected 30-row audit covers `3.09%` of TF-IDF errors and is not a representative performance estimate.
 

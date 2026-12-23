@@ -58,6 +58,13 @@ class ErrorAnalysisTests(unittest.TestCase):
             0.06746099636518982,
         )
 
+    def test_pet_error_changes_are_concentrated(self):
+        changes = self.analysis["pet_changes"]
+        self.assertEqual(changes["pets_with_fewer_errors"], 12)
+        self.assertEqual(changes["pets_with_same_errors"], 47)
+        self.assertEqual(changes["pets_with_more_errors"], 11)
+        self.assertEqual(changes["net_error_delta"], -9)
+
     def test_category_pet_and_selected_summaries_are_complete(self):
         categories = self.analysis["category_summary"]
         pets = self.analysis["pet_summary"]
@@ -97,6 +104,7 @@ class ErrorAnalysisTests(unittest.TestCase):
             self.assertIn("descriptive", text)
             self.assertIn("do **not** establish why a model failed", text)
             self.assertIn("10.39× enrichment", text)
+            self.assertIn("stay unchanged for **47**", text)
 
             committed_outdir = ROOT / "nlptrio_results" / "error_analysis"
             for generated in outdir.iterdir():

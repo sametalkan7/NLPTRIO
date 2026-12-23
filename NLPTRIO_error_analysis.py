@@ -186,6 +186,16 @@ def pet_summary(predictions):
     )
 
 
+def pet_change_summary(pets):
+    delta = pets["error_delta_tfidf_minus_majority"]
+    return {
+        "pets_with_fewer_errors": int(delta.lt(0).sum()),
+        "pets_with_same_errors": int(delta.eq(0).sum()),
+        "pets_with_more_errors": int(delta.gt(0).sum()),
+        "net_error_delta": int(delta.sum()),
+    }
+
+
 def disagreement_analysis(predictions):
     reference = (
         predictions.loc[predictions["model"].eq("tfidf_logreg")]
@@ -297,7 +307,7 @@ def markdown_table(frame, columns, labels=None, float_columns=None):
     return "\n".join(rows)
 
 
-def render_markdown(summary, folds, categories, pets, selected):
+def render_markdown(summary, folds, categories, pets, pet_changes, selected):
     majority = summary.loc[summary["model"].eq("majority")].iloc[0]
     tfidf = summary.loc[summary["model"].eq("tfidf_logreg")].iloc[0]
     disagreement = summary.attrs["disagreement"]
@@ -318,6 +328,7 @@ This report is generated deterministically from the committed out-of-fold predic
 - TF-IDF changes only **{disagreement['prediction_changes']} / {int(tfidf.n_examples)}** majority decisions.
 - Those changes fix **{disagreement['tfidf_only_correct']}** examples and break **{disagreement['majority_only_correct']}**, for a net reduction of **{disagreement['net_error_reduction']}** errors.
 - TF-IDF macro-F1 is higher in **{improved_folds} / {len(folds)}** grouped folds; the fold deltas range from `{folds['macro_f1_delta_tfidf_minus_majority'].min():.4f}` to `{folds['macro_f1_delta_tfidf_minus_majority'].max():.4f}`.
+- PET error counts decrease for **{pet_changes['pets_with_fewer_errors']}** groups, stay unchanged for **{pet_changes['pets_with_same_errors']}**, and increase for **{pet_changes['pets_with_more_errors']}**.
 - TF-IDF still makes **{int(tfidf.errors)}** errors: {int(tfidf.false_positives)} false positives and {int(tfidf.false_negatives)} false negatives.
 - The manually selected 30-row audit covers `{selected['selection_fraction_of_all_tfidf_errors']:.2%}` of TF-IDF errors and is not a representative performance estimate.
 
@@ -377,6 +388,7 @@ def build_analysis(predictions_path, selected_path):
     folds = fold_comparison(predictions)
     categories = category_summary(predictions)
     pets = pet_summary(predictions)
+    pet_changes = pet_change_summary(pets)
     disagreement, changed_rows = disagreement_analysis(predictions)
     selected = selected_sample_summary(selected_path, predictions)
     summary.attrs["disagreement"] = disagreement
@@ -385,6 +397,7 @@ def build_analysis(predictions_path, selected_path):
         "fold_comparison": folds,
         "category_summary": categories,
         "pet_summary": pets,
+        "pet_changes": pet_changes,
         "changed_predictions": changed_rows,
         "disagreement": disagreement,
         "selected_sample": selected,
@@ -406,6 +419,7 @@ def save_analysis(analysis, outdir, report_path):
     )
     payload = {
         "disagreement": analysis["disagreement"],
+        "pet_changes": analysis["pet_changes"],
         "selected_sample": analysis["selected_sample"],
     }
     (outdir / "analysis_summary.json").write_text(
@@ -417,6 +431,7 @@ def save_analysis(analysis, outdir, report_path):
             analysis["fold_comparison"],
             analysis["category_summary"],
             analysis["pet_summary"],
+            analysis["pet_changes"],
             analysis["selected_sample"],
         ),
         encoding="utf-8",
