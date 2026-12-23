@@ -72,7 +72,7 @@ This command derives category and PET summaries, the 65 majority/TF-IDF predicti
 python NLPTRIO_data_quality.py
 ```
 
-This audit applies Unicode NFKC, Turkish-aware lowercasing, and whitespace normalization before checking frozen partition pairs for row, PET, exact-text, and PET-masked-context overlap. It writes machine-readable tables under `nlptrio_results/data_quality/` and regenerates `docs/data_quality_audit.md`. Exact overlap checks do not claim to detect paraphrases or every form of semantic similarity.
+This audit applies Unicode NFKC, Turkish-aware lowercasing, and whitespace normalization before checking frozen partition pairs for row, PET, exact-text, and PET-masked-context overlap. It also runs a deterministic character 4–6-gram TF-IDF cosine heuristic over PET-masked contexts to flag high-similarity cross-PET review candidates crossing a held-out test boundary. It writes machine-readable tables under `nlptrio_results/data_quality/` and regenerates `docs/data_quality_audit.md`. These checks do not claim to detect every semantic paraphrase or form of annotation dependence.
 
 For the BERTurk training pilot, use a GPU runtime:
 
@@ -94,7 +94,7 @@ Converting the PowerPoint to PDF requires LibreOffice. Use `--skip-pdf` to creat
 
 - `NLPTRIO_experiments.py`: data audit, fixed PET-grouped folds, baseline, error export and BERTurk training.
 - `NLPTRIO_error_analysis.py`: deterministic category, PET, model-disagreement and selected-sample analysis.
-- `NLPTRIO_data_quality.py`: exact duplicate, masked-context, partition leakage and PET metadata audit.
+- `NLPTRIO_data_quality.py`: exact duplicate, masked-context, heuristic near-duplicate, partition leakage and PET metadata audit.
 - `NLPTRIO_Colab.ipynb`: Google Colab execution notebook.
 - `scripts/sync_colab.py`: keeps the notebook's embedded scripts identical to the repository sources.
 - `NLPTRIO_build_submission.py`: creates a draft presentation from measurements.

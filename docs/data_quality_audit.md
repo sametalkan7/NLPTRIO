@@ -4,7 +4,7 @@ This report checks exact, deterministic invariants over the committed 2,436-row 
 
 ## Result
 
-**PASS** — no source-row, PET-group, normalized full-text, or PET-masked-context overlap was found across frozen train/dev/test partitions.
+**PASS WITH WARNINGS** — no exact source-row, PET-group, normalized full-text, or PET-masked-context overlap was found across frozen train/dev/test partitions. The heuristic near-duplicate scan flagged 2 high-similarity cross-PET pairs that cross a held-out test boundary.
 
 ## Dataset checks
 
@@ -37,6 +37,15 @@ This report checks exact, deterministic invariants over the committed 2,436-row 
 | 4 | train | test | 0 | 0 | 0 | 0 |
 | 4 | dev | test | 0 | 0 | 0 | 0 |
 
+## Heuristic near-duplicate warning
+
+Character 4–6-gram TF-IDF cosine similarity over PET-masked contexts flagged the following cross-PET pairs at or above `0.80`. These are review candidates, not automatically confirmed leakage.
+
+| left_row_index | right_row_index | left_pet | right_pet | masked_context_similarity | test_boundary_folds |
+|---|---|---|---|---|---|
+| 1781 | 1810 | üç harfli | ismi lazım değil | 0.884674 | 2:train/test \| 3:test/dev |
+| 1679 | 1993 | gaz çıkarmak | gaz kaçırmak | 0.878526 | 2:test/train \| 3:train/test |
+
 ## Metadata warning
 
 The following PET groups occur under more than one dataset topic. This is not train/test leakage, but downstream topic-level summaries must not assume a one-to-one PET/topic mapping.
@@ -51,4 +60,5 @@ The following PET groups occur under more than one dataset topic. This is not tr
 - Full-text comparison removes only the two PET boundary markers.
 - Context comparison replaces the complete marked PET span with one `[MASK]` before normalization.
 - A zero exact-overlap count does not rule out paraphrases, semantically similar sentences, or annotation dependence.
+- Near-duplicate similarity is a deterministic heuristic; the threshold is not a statistical significance test.
 - Topic inconsistency is reported as metadata context, not automatically treated as an error.

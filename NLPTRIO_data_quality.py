@@ -9,7 +9,10 @@ import unicodedata
 from itertools import combinations
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
+from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.neighbors import NearestNeighbors
 
 from NLPTRIO_error_analysis import load_predictions
 
@@ -177,12 +180,91 @@ def partition_overlap(partitions):
     return pd.DataFrame(rows)
 
 
+def near_duplicate_pairs(dataset, partitions, similarity_threshold=0.80):
+    vectorizer = TfidfVectorizer(
+        analyzer="char_wb",
+        ngram_range=(4, 6),
+        min_df=2,
+        sublinear_tf=True,
+        dtype=np.float64,
+    )
+    matrix = vectorizer.fit_transform(dataset["normalized_masked_context"])
+    neighbors = NearestNeighbors(metric="cosine", algorithm="brute").fit(matrix)
+    distances, indexes = neighbors.radius_neighbors(
+        matrix, radius=1.0 - similarity_threshold, sort_results=True
+    )
+    assignments = partitions.pivot(
+        index="row_index", columns="fold", values="partition"
+    )
+    rows = []
+    seen = set()
+    for left_position, (row_distances, row_indexes) in enumerate(
+        zip(distances, indexes)
+    ):
+        for distance, right_position in zip(row_distances, row_indexes):
+            right_position = int(right_position)
+            if left_position == right_position:
+                continue
+            left = dataset.iloc[left_position]
+            right = dataset.iloc[right_position]
+            if left["PET"] == right["PET"]:
+                continue
+            pair = tuple(sorted((int(left["ROW_INDEX"]), int(right["ROW_INDEX"]))))
+            if pair in seen:
+                continue
+            seen.add(pair)
+            first = dataset.set_index("ROW_INDEX").loc[pair[0]]
+            second = dataset.set_index("ROW_INDEX").loc[pair[1]]
+            separated = []
+            test_boundary = []
+            for fold in sorted(assignments.columns):
+                first_partition = assignments.loc[pair[0], fold]
+                second_partition = assignments.loc[pair[1], fold]
+                if first_partition == second_partition:
+                    continue
+                description = f"{fold}:{first_partition}/{second_partition}"
+                separated.append(description)
+                if "test" in (first_partition, second_partition):
+                    test_boundary.append(description)
+            rows.append(
+                {
+                    "left_row_index": pair[0],
+                    "right_row_index": pair[1],
+                    "left_source_id": int(first["ID"]),
+                    "right_source_id": int(second["ID"]),
+                    "left_pet": first["PET"],
+                    "right_pet": second["PET"],
+                    "masked_context_similarity": round(1.0 - float(distance), 6),
+                    "separated_folds": " | ".join(separated),
+                    "test_boundary_folds": " | ".join(test_boundary),
+                    "n_test_boundary_folds": len(test_boundary),
+                }
+            )
+    columns = [
+        "left_row_index",
+        "right_row_index",
+        "left_source_id",
+        "right_source_id",
+        "left_pet",
+        "right_pet",
+        "masked_context_similarity",
+        "separated_folds",
+        "test_boundary_folds",
+        "n_test_boundary_folds",
+    ]
+    return pd.DataFrame(rows, columns=columns).sort_values(
+        ["masked_context_similarity", "left_row_index", "right_row_index"],
+        ascending=[False, True, True],
+    )
+
+
 def build_audit(predictions_path, partitions_path):
     dataset = prepare_dataset(predictions_path)
     partitions = load_partitions(partitions_path, dataset)
     duplicates = duplicate_groups(dataset)
     pet_table = pet_metadata(dataset)
     overlaps = partition_overlap(partitions)
+    near_duplicates = near_duplicate_pairs(dataset, partitions)
 
     exact_duplicates = duplicates.loc[
         duplicates["kind"].eq("normalized_full_text")
@@ -202,6 +284,9 @@ def build_audit(predictions_path, partitions_path):
         "masked_context_duplicate_groups": int(len(context_duplicates)),
         "partition_overlap_total": int(overlaps[overlap_columns].to_numpy().sum()),
     }
+    near_duplicate_test_pairs = int(
+        near_duplicates["n_test_boundary_folds"].gt(0).sum()
+    )
     summary = {
         "n_rows": int(len(dataset)),
         "n_pets": int(dataset["PET"].nunique()),
@@ -220,13 +305,25 @@ def build_audit(predictions_path, partitions_path):
         "multiple_topic_pet_names": pet_table.loc[
             pet_table["multiple_topics"], "PET"
         ].tolist(),
+        "near_duplicate_similarity_threshold": 0.80,
+        "cross_pet_near_duplicate_pairs": int(len(near_duplicates)),
+        "near_duplicate_pairs_crossing_test_boundary": near_duplicate_test_pairs,
+        "near_duplicate_test_boundary_fold_instances": int(
+            near_duplicates["n_test_boundary_folds"].sum()
+        ),
         "passed": not any(hard_failures.values()),
+        "status": (
+            "pass_with_warnings"
+            if not any(hard_failures.values()) and near_duplicate_test_pairs
+            else ("pass" if not any(hard_failures.values()) else "fail")
+        ),
     }
     return {
         "summary": summary,
         "duplicates": duplicates,
         "pet_metadata": pet_table,
         "partition_overlap": overlaps,
+        "near_duplicates": near_duplicates,
     }
 
 
@@ -252,7 +349,7 @@ This report checks exact, deterministic invariants over the committed 2,436-row 
 
 ## Result
 
-**{'PASS' if summary['passed'] else 'FAIL'}** — no source-row, PET-group, normalized full-text, or PET-masked-context overlap was found across frozen train/dev/test partitions.
+**{summary['status'].replace('_', ' ').upper()}** — no exact source-row, PET-group, normalized full-text, or PET-masked-context overlap was found across frozen train/dev/test partitions. The heuristic near-duplicate scan flagged {summary['near_duplicate_pairs_crossing_test_boundary']} high-similarity cross-PET pairs that cross a held-out test boundary.
 
 ## Dataset checks
 
@@ -269,6 +366,12 @@ This report checks exact, deterministic invariants over the committed 2,436-row 
 
 {markdown_table(audit['partition_overlap'], ['fold', 'left_partition', 'right_partition', 'row_overlap', 'pet_overlap', 'normalized_text_overlap', 'masked_context_overlap'])}
 
+## Heuristic near-duplicate warning
+
+Character 4–6-gram TF-IDF cosine similarity over PET-masked contexts flagged the following cross-PET pairs at or above `{summary['near_duplicate_similarity_threshold']:.2f}`. These are review candidates, not automatically confirmed leakage.
+
+{markdown_table(audit['near_duplicates'], ['left_row_index', 'right_row_index', 'left_pet', 'right_pet', 'masked_context_similarity', 'test_boundary_folds'])}
+
 ## Metadata warning
 
 The following PET groups occur under more than one dataset topic. This is not train/test leakage, but downstream topic-level summaries must not assume a one-to-one PET/topic mapping.
@@ -281,6 +384,7 @@ The following PET groups occur under more than one dataset topic. This is not tr
 - Full-text comparison removes only the two PET boundary markers.
 - Context comparison replaces the complete marked PET span with one `[MASK]` before normalization.
 - A zero exact-overlap count does not rule out paraphrases, semantically similar sentences, or annotation dependence.
+- Near-duplicate similarity is a deterministic heuristic; the threshold is not a statistical significance test.
 - Topic inconsistency is reported as metadata context, not automatically treated as an error.
 """
 
@@ -298,6 +402,9 @@ def save_audit(audit, outdir, report_path):
     audit["pet_metadata"].to_csv(outdir / "pet_metadata.csv", index=False)
     audit["partition_overlap"].to_csv(
         outdir / "partition_overlap.csv", index=False
+    )
+    audit["near_duplicates"].to_csv(
+        outdir / "near_duplicate_pairs.csv", index=False
     )
     report_path.write_text(render_markdown(audit), encoding="utf-8")
 

@@ -15,5 +15,10 @@
   "multiple_topic_pet_names": [
     "göğüs"
   ],
-  "passed": true
+  "near_duplicate_similarity_threshold": 0.8,
+  "cross_pet_near_duplicate_pairs": 2,
+  "near_duplicate_pairs_crossing_test_boundary": 2,
+  "near_duplicate_test_boundary_fold_instances": 4,
+  "passed": true,
+  "status": "pass_with_warnings"
 }

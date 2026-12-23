@@ -10,7 +10,6 @@ from NLPTRIO_data_quality import (
     normalize_text,
     normalized_masked_context,
     normalized_original,
-    prepare_dataset,
     save_audit,
 )
 
@@ -34,6 +33,7 @@ class DataQualityTests(unittest.TestCase):
         self.assertEqual(summary["exact_duplicate_groups"], 0)
         self.assertEqual(summary["masked_context_duplicate_groups"], 0)
         self.assertEqual(summary["partition_overlap_total"], 0)
+        self.assertEqual(summary["status"], "pass_with_warnings")
 
     def test_all_partition_pairs_are_overlap_free(self):
         overlaps = self.audit["partition_overlap"]
@@ -61,6 +61,21 @@ class DataQualityTests(unittest.TestCase):
             chest["categories"],
             "bodily functions | physical/mental attributes",
         )
+
+    def test_heuristic_flags_two_cross_pet_test_boundary_pairs(self):
+        pairs = self.audit["near_duplicates"]
+        summary = self.audit["summary"]
+        self.assertEqual(len(pairs), 2)
+        self.assertEqual(summary["cross_pet_near_duplicate_pairs"], 2)
+        self.assertEqual(summary["near_duplicate_pairs_crossing_test_boundary"], 2)
+        self.assertEqual(summary["near_duplicate_test_boundary_fold_instances"], 4)
+        self.assertEqual(
+            set(map(tuple, pairs[["left_row_index", "right_row_index"]].to_numpy())),
+            {(1679, 1993), (1781, 1810)},
+        )
+        self.assertTrue(pairs["masked_context_similarity"].between(0.87, 0.89).all())
+        self.assertTrue(pairs["test_boundary_folds"].str.contains("2:").all())
+        self.assertTrue(pairs["test_boundary_folds"].str.contains("3:").all())
 
     def test_unicode_whitespace_and_marker_normalization(self):
         self.assertEqual(normalize_text("  ＡBC\n DEF  "), "abc def")
@@ -103,12 +118,15 @@ class DataQualityTests(unittest.TestCase):
                     "duplicate_groups.csv",
                     "pet_metadata.csv",
                     "partition_overlap.csv",
+                    "near_duplicate_pairs.csv",
                 },
             )
             text = report.read_text(encoding="utf-8")
-            self.assertIn("**PASS**", text)
+            self.assertIn("**PASS WITH WARNINGS**", text)
             self.assertIn("does not claim to detect semantic paraphrases", text)
             self.assertIn("göğüs", text)
+            self.assertIn("gaz çıkarmak", text)
+            self.assertIn("review candidates, not automatically confirmed leakage", text)
             self.assertIn(
                 "bodily functions \\| physical/mental attributes", text
             )
