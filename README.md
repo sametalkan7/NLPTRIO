@@ -66,6 +66,14 @@ python NLPTRIO_error_analysis.py
 
 This command derives category and PET summaries, the 65 majority/TF-IDF prediction changes, and the selected-error audit from the committed out-of-fold predictions. It writes machine-readable files under `nlptrio_results/error_analysis/` and regenerates `docs/baseline_error_analysis.md`. The report is descriptive and does not treat dataset topics as causal error explanations.
 
+## Run the data quality and leakage audit
+
+```bash
+python NLPTRIO_data_quality.py
+```
+
+This audit applies Unicode NFKC, Turkish-aware lowercasing, and whitespace normalization before checking frozen partition pairs for row, PET, exact-text, and PET-masked-context overlap. It writes machine-readable tables under `nlptrio_results/data_quality/` and regenerates `docs/data_quality_audit.md`. Exact overlap checks do not claim to detect paraphrases or every form of semantic similarity.
+
 For the BERTurk training pilot, use a GPU runtime:
 
 ```bash
@@ -86,6 +94,7 @@ Converting the PowerPoint to PDF requires LibreOffice. Use `--skip-pdf` to creat
 
 - `NLPTRIO_experiments.py`: data audit, fixed PET-grouped folds, baseline, error export and BERTurk training.
 - `NLPTRIO_error_analysis.py`: deterministic category, PET, model-disagreement and selected-sample analysis.
+- `NLPTRIO_data_quality.py`: exact duplicate, masked-context, partition leakage and PET metadata audit.
 - `NLPTRIO_Colab.ipynb`: Google Colab execution notebook.
 - `scripts/sync_colab.py`: keeps the notebook's embedded scripts identical to the repository sources.
 - `NLPTRIO_build_submission.py`: creates a draft presentation from measurements.
@@ -96,6 +105,7 @@ Converting the PowerPoint to PDF requires LibreOffice. Use `--skip-pdf` to creat
 - `nlptrio_results/berturk_runs.json`: pilot training history, validation F1, times, and GPU memory.
 - `nlptrio_results/frozen_fold_partitions.csv`: split details.
 - `nlptrio_results/error_analysis/`: generated model, category, PET and changed-prediction tables.
+- `nlptrio_results/data_quality/`: generated leakage, duplicate and PET metadata audit tables.
 - `nlptrio_results/manifest.sha256`: checksums for every committed CSV and JSON result artifact.
 - `tests/`: offline unit tests and committed-artifact integrity checks.
 - `scripts/results_manifest.py`: verifies result checksums; use `--update` after an intentional result regeneration.
