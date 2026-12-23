@@ -1,16 +1,76 @@
-# GitHub'a yükleme — NLPTRIO
+# NLPTRIO güvenli geliştirme ve GitHub akışı
 
-1. GitHub hesabına giriş yap: https://github.com/new
-2. Repository name: `NLPTRIO-Turkish-Euphemism-Detection`
-3. Public veya hocanın erişebileceği Private seç; **Initialize this repository with a README** işaretleme. Lisans seçme; `.gitignore` de ekleme, pakette zaten var.
-4. `Create repository` butonuna bas.
-5. Bu ZIP dosyasını **önce bilgisayarında bir klasöre çıkart**. GitHub'a ZIP dosyasını değil, içindeki `README.md`, `.py`, `.ipynb`, `nlptrio_results` klasörü vb. içeriği yükle.
-6. Boş repo sayfasında `uploading an existing file` bağlantısını aç veya `Add file > Upload files` yolunu kullan.
-7. Çıkardığın klasörün **içindekileri**, özellikle `nlptrio_results/` klasörünü sürükleyip bırak.
-8. Commit message: `Add mid-project code and measured results`; `Commit changes` butonuna bas.
-9. Repo ana sayfasında README görünüyorsa ve `nlptrio_results/baseline_summary.json`, `berturk_runs.json` dosyaları açılıyorsa kontrol başarılı.
-10. Repo URL'sini Team13_MidProject sunumundaki Project Card 12 / Reproducibility kısmına yaz.
-11. İki takım arkadaşını repo Settings > Collaborators (veya Collaborators and teams) > Add people bölümünden davet et; repo public ise davet yazma yetkisi içindir.
-12. **Güncel nihai PDF'i** her öğrenci ayrıca Teams'e yüklemeli. Repo linki tek başına teslim yerine geçmez.
+Repository: https://github.com/sametalkan7/NLPTRIO
 
-ÖNEMLİ: Şifre, Colab tokeni veya öğrenci numarası olan proposal PDF'i gibi gereksiz kişisel dosyaları public repoya koyma. Bu pakette eski PDF taslağı yoktur.
+Bu proje artık Git ile takip ediliyor. GitHub arayüzünden dosyaları elle sürükleyip bırakmak yerine aşağıdaki akışı kullanın.
+
+## 1. Çalışmaya başlamadan önce
+
+```bash
+git switch main
+git pull --ff-only origin main
+git switch -c kullanici/kisa-konu
+```
+
+`main` üzerinde doğrudan deneysel değişiklik yapmayın. Her iş için kısa ömürlü, açıklayıcı bir branch kullanın.
+
+## 2. Değişiklikleri doğrulayın
+
+Repository kökünde:
+
+```bash
+python -m py_compile NLPTRIO_experiments.py NLPTRIO_build_submission.py
+python scripts/sync_colab.py --check
+python scripts/results_manifest.py
+python -m unittest discover -s tests -v
+```
+
+Sunum üreticisini ayrıca kontrol etmek için:
+
+```bash
+python NLPTRIO_build_submission.py --results nlptrio_results --output Team13_MidProject.pptx --skip-pdf
+```
+
+`--skip-pdf`, LibreOffice kurulu değilse yalnızca PowerPoint üretir.
+
+## 3. Script ve notebook uyumu
+
+`NLPTRIO_experiments.py` veya `NLPTRIO_build_submission.py` değiştiğinde Colab notebook içindeki kopyaları güncelleyin:
+
+```bash
+python scripts/sync_colab.py
+python scripts/sync_colab.py --check
+```
+
+Notebook hücrelerindeki scriptleri elle kopyalamayın; senkron aracı kaynak dosyaları esas alır.
+
+## 4. Ölçülmüş sonuçları güncelleme
+
+`nlptrio_results/` altındaki CSV veya JSON dosyalarını yalnızca gerçek bir deney çalıştırması ürettiyse değiştirin. Sonuç değişikliği bilinçliyse önce bütünlük testlerini çalıştırın, ardından checksum manifestini yenileyin:
+
+```bash
+python scripts/results_manifest.py --update
+python scripts/results_manifest.py
+```
+
+Pilot sonuçlarını final test sonucu gibi sunmayın. `--phase pilot` yalnız validation/dev metriği üretir; nihai karşılaştırma sabit fold ve seed protokolüyle `--phase full` gerektirir.
+
+## 5. Commit, push ve inceleme
+
+Birbirinden bağımsız değişiklikleri ayrı commit’lerde tutun:
+
+```bash
+git status
+git add <dosyalar>
+git commit -m "Kısa ve açıklayıcı mesaj"
+git push -u origin <branch-adı>
+```
+
+GitHub Actions yeşil olduktan sonra branch için `main` hedefli pull request açın. Testler geçmeden veya ölçülmüş sonuçların kaynağı doğrulanmadan merge etmeyin.
+
+## Güvenlik
+
+- Şifre, token, `.env`, özel anahtar veya öğrenci numarası içeren kişisel belge yüklemeyin.
+- İndirilen ham veri dosyasını ve büyük model checkpointlerini repoya eklemeyin.
+- `*.pt`, `*.pth`, `*.safetensors`, `models/`, `checkpoints/` ve yerel veri klasörleri `.gitignore` ile dışarıda tutulur.
+- Public veri örnekleri kullanılırken kaynak ve CC BY 4.0 atfını koruyun.
