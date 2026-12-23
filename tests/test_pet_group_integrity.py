@@ -47,6 +47,10 @@ class PetGroupIntegrityTests(unittest.TestCase):
                 self.assertTrue(pet_sets["train"].isdisjoint(pet_sets["dev"]))
                 self.assertTrue(pet_sets["train"].isdisjoint(pet_sets["test"]))
                 self.assertTrue(pet_sets["dev"].isdisjoint(pet_sets["test"]))
+                self.assertEqual(
+                    len(pet_sets["train"] | pet_sets["dev"] | pet_sets["test"]),
+                    self.audit["num_pets"],
+                )
 
     def test_each_row_and_pet_is_held_out_exactly_once(self):
         held_out = self.partitions.loc[

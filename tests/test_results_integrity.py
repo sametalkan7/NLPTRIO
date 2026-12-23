@@ -9,6 +9,8 @@ from sklearn.metrics import confusion_matrix, f1_score
 
 RESULTS = Path(__file__).resolve().parents[1] / "nlptrio_results"
 EXPECTED_MODELS = {"majority", "tfidf_logreg"}
+EXPECTED_FINAL_CONDITIONS = {"standard", "uniform_15", "uniform", "ambiguity"}
+EXPECTED_SEEDS = {42, 123, 2026}
 
 
 class ResultsIntegrityTests(unittest.TestCase):
@@ -18,6 +20,10 @@ class ResultsIntegrityTests(unittest.TestCase):
         cls.summary = cls._load_json("baseline_summary.json")
         cls.error_summary = cls._load_json("baseline_error_summary.json")
         cls.pilot = cls._load_json("berturk_runs.json")
+        cls.full_runs = cls._load_json("berturk_full_runs.json")
+        cls.berturk_predictions = pd.read_csv(RESULTS / "berturk_predictions.csv")
+        cls.final_main = cls._load_json("final_main_results.json")
+        cls.final_paired = cls._load_json("final_paired_comparisons.json")
 
     @staticmethod
     def _load_json(name):
@@ -158,6 +164,66 @@ class ResultsIntegrityTests(unittest.TestCase):
                 )
                 self.assertNotIn("macro_f1", record)
                 self.assertNotIn("masked_test_diagnostic_macro_f1", record)
+
+    def test_final_60_runs_and_oof_predictions_are_complete(self):
+        self.assertEqual(len(self.full_runs), 60)
+        self.assertEqual(
+            {r["condition"] for r in self.full_runs}, EXPECTED_FINAL_CONDITIONS
+        )
+        self.assertEqual({int(r["seed"]) for r in self.full_runs}, EXPECTED_SEEDS)
+        self.assertEqual({int(r["fold"]) for r in self.full_runs}, set(range(5)))
+
+        expected_rows = len(EXPECTED_FINAL_CONDITIONS) * len(EXPECTED_SEEDS) * 2436
+        self.assertEqual(len(self.berturk_predictions), expected_rows)
+        for (cond, seed), frame in self.berturk_predictions.groupby(
+            ["condition", "seed"]
+        ):
+            with self.subTest(condition=cond, seed=seed):
+                self.assertEqual(len(frame), 2436)
+                self.assertEqual(frame["ROW_INDEX"].nunique(), 2436)
+                self.assertEqual(frame["PET"].nunique(), 70)
+
+    def test_final_main_results_and_figures_match_predictions(self):
+        self.assertEqual(len(self.final_main), 6)
+        by_system = {row["system"]: row for row in self.final_main}
+        for cond in EXPECTED_FINAL_CONDITIONS:
+            with self.subTest(condition=cond):
+                sub = self.berturk_predictions.loc[
+                    self.berturk_predictions["condition"].eq(cond)
+                ]
+                seed_f1s = [
+                    f1_score(
+                        grp["LABEL"].to_numpy(),
+                        grp["pred"].to_numpy(),
+                        labels=[0, 1],
+                        average="macro",
+                        zero_division=0,
+                    )
+                    for _, grp in sub.groupby("seed")
+                ]
+                self.assertAlmostEqual(
+                    float(np.mean(seed_f1s)),
+                    by_system[cond]["test_oof_macro_f1_mean"],
+                    places=12,
+                )
+
+        primary = next(
+            p for p in self.final_paired if p["comparison"] == "uniform minus standard"
+        )
+        self.assertFalse(primary["claim_supported"])
+        self.assertFalse(primary["interval_entirely_above_zero"])
+        self.assertFalse(primary["practical_gain_ge_0_02"])
+
+        err_30 = pd.read_csv(RESULTS / "final_selected_30_errors.csv")
+        self.assertGreaterEqual(len(err_30), 30)
+        for fig in (
+            "fig1_main_results.png",
+            "fig2_paired_deltas.png",
+            "fig3_ablation_context.png",
+            "fig4_error_comparison.png",
+        ):
+            with self.subTest(figure=fig):
+                self.assertTrue((RESULTS / "final_figures" / fig).exists())
 
 
 if __name__ == "__main__":

@@ -1,7 +1,8 @@
 numpy>=1.26,<3
 pandas>=2.0,<3
 scikit-learn>=1.4,<2
+matplotlib>=3.8,<4
 huggingface-hub>=0.26,<2
 torch>=2.2
-transformers>=4.45,<5
+transformers>=4.45,<6
 python-pptx>=1.0.2
