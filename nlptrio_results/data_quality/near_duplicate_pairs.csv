@@ -1,0 +1,3 @@
+left_row_index,right_row_index,left_source_id,right_source_id,left_pet,right_pet,masked_context_similarity,separated_folds,test_boundary_folds,n_test_boundary_folds
+1781,1810,1782,1811,üç harfli,ismi lazım değil,0.884674,2:train/test | 3:test/dev,2:train/test | 3:test/dev,2
+1679,1993,1680,1994,gaz çıkarmak,gaz kaçırmak,0.878526,1:dev/train | 2:test/train | 3:train/test,2:test/train | 3:train/test,2

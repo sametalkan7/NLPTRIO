@@ -31,7 +31,7 @@ jobs:
           python -m pip install "numpy>=1.26,<3" "pandas>=2.0,<3" "scikit-learn>=1.4,<2" "python-pptx>=1.0.2"
 
       - name: Compile Python entry points
-        run: python -m py_compile NLPTRIO_experiments.py NLPTRIO_build_submission.py NLPTRIO_error_analysis.py
+        run: python -m py_compile NLPTRIO_experiments.py NLPTRIO_build_submission.py NLPTRIO_error_analysis.py NLPTRIO_data_quality.py
 
       - name: Verify Colab notebook synchronization
         run: python scripts/sync_colab.py --check
