@@ -17,6 +17,7 @@ from pptx.enum.text import PP_ALIGN, MSO_ANCHOR
 W,H=13.333,7.5
 NAVY='102C44'; INK='16344E'; TEAL='008F85'; CYAN='1DB8A8'; GRAY='5C7184'; BG='F6F8FC'; WHITE='FFFFFF'; LINE='D8E5EE'; AMBER='BA7D18'; YELLOW='FFF3D7'; ERR='B64D51'; LIGHT='E7F6F3'; PALE='EAF0F6'; REDBG='FCEBEC'; LIGHTNAVY='1B4263'
 FONTS='Aptos'
+REPOSITORY_URL='https://github.com/sametalkan7/NLPTRIO'
 
 def rgb(h):return RGBColor.from_string(h)
 def rect(s,x,y,w,h,fill=WHITE,border=None,radius=False):
@@ -141,7 +142,7 @@ def make(args):
  label(s,'LOCKED BEFORE MODEL RESULTS',.74,3.93,5)
  bullet(s,['5 folds; grouping variable = PET; split seed = 42.','Main metric: pooled out-of-fold macro-F1; class-level precision/recall and confusion matrices.','3 method seeds: 42, 123, 2026; 2,000 paired PET-cluster bootstrap draws.','Improvement requires a positive CI excluding zero; practical target: Δ macro-F1 ≥ +0.02.'],.81,4.34,11.75,13.4,.54)
  # 5
- s=slide(prs,5,'Baseline: measured first-look scores vs pending test scores','Never present dev numbers as test performance')
+ s=slide(prs,5,'Baseline: first-look development and measured grouped test results','Never present dev numbers as test performance')
  card(s,.63,1.70,6.12,3.42);label(s,'ACTUAL FIRST-LOOK DEV RESULTS',.9,1.98,5)
  row(s,['System','Dev macro-F1'],.89,2.45,[3.46,1.97],.48,True)
  row(s,['Majority class','0.3684'],.89,2.94,[3.46,1.97],.49)
@@ -216,7 +217,7 @@ def make(args):
   text(s,'NOT YET MEASURED',7.27,2.78,4.94,.61,21,AMBER,True)
   text(s,'Run the pilot on GPU. Report a real dev macro-F1, training minutes and peak allocated GPU memory.',7.27,3.75,4.88,1.13,14)
  card(s,.64,5.81,12.03,.66,YELLOW)
- text(s,'No BERTurk improvement or GPU cost claim is made until the run produces a log.',.88,6.02,11.6,.32,13,AMBER,True)
+ text(s,('Pilot logs are dev-only; a final BERTurk test improvement still requires all fixed folds and seeds.' if pilots else 'No BERTurk improvement or GPU cost claim is made until the run produces a log.'),.88,6.02,11.6,.32,13,AMBER,True)
  # 9
  s=slide(prs,9,'Concrete plan to the final','Dates, owners, ablation, risk and fallback')
  widths=[1.72,2.20,6.13,1.88]
@@ -235,20 +236,20 @@ def make(args):
  # 10
  s=slide(prs,10,'What our evidence supports — and what it does not','A research project with a falsifiable hypothesis, not a benchmark leaderboard')
  card(s,.67,1.83,5.94,3.59,LIGHT);label(s,'SUPPORTED NOW',.94,2.13,5.3)
- bullet(s,['2,436 examples, 70 PETs, binary classification','Proposal dev baseline: TF-IDF macro-F1 = 0.4603','Reconstructed dev errors: 155 FP + 15 FN','PET-grouped evaluation and masking logic defined'],1.03,2.71,5.33,13.1,.57)
+ bullet(s,['2,436 examples and 70 PET groups audited','Five-fold TF-IDF OOF macro-F1 = '+mainval('tfidf_logreg'),f"Measured TF-IDF errors: {err.get('tfidf_logreg',{}).get('total_errors','pending')}",'One-fold BERTurk dev pilot logged for A/B/C'],1.03,2.71,5.33,13.1,.57)
  card(s,6.83,1.83,5.84,3.59,WHITE);label(s,'NOT YET SUPPORTED',7.1,2.13,5.3,color=AMBER)
- bullet(s,['Any test score not in our experiment logs','A measured BERTurk performance gain','An ambiguity-aware advantage','A causal claim about improved context use'],7.16,2.71,5.21,13.1,.57,AMBER)
+ bullet(s,['A final multi-fold BERTurk test score','A statistically supported masking gain','An ambiguity-aware advantage across folds','A causal claim about improved context use'],7.16,2.71,5.21,13.1,.57,AMBER)
  rect(s,.68,5.78,11.99,.75,NAVY,radius=True)
- text(s,'Next decision: run the fixed baseline; audit ≥30 true test errors; then report the BERTurk dev pilot.',.98,6.04,11.3,.3,14,WHITE,True)
+ text(s,'Next decision: complete the fixed 5-fold × 3-seed BERTurk A/B comparison, then run the paired PET bootstrap.',.98,6.04,11.3,.3,14,WHITE,True)
  # A1
  s=slide(prs,11,'Project Card · 1–3','Working manuscript outline · fields required by the rubric',True)
  card(s,.67,1.62,11.98,2.23);label(s,'01  TITLE & ABSTRACT · <=150 WORDS',.94,1.81,9)
  text(s,'Does Training-Time PET Masking Improve BERTurk Generalization to Unseen Turkish Euphemisms?',.94,2.19,11.42,.44,17,NAVY,True)
  abstract=('We study whether masking a potentially euphemistic term (PET) in 30% of BERTurk fine-tuning instances helps identify previously unseen Turkish PETs. '
            'Using 2,436 labelled sentences representing 70 PET groups, we compare ordinary fine-tuning with seeded target masking under PET-disjoint splits. '
-           'We first evaluate majority-class and TF-IDF baselines, then compare methods using out-of-fold macro-F1 and paired PET-cluster bootstrap intervals. '
-           'Our exploratory extension chooses masked instances from label-ambiguous training PETs to test whether ambiguity-aware selection differs from random masking. '
-           '[METHOD RESULTS, INTERVAL AND MAIN ERROR FINDING TO BE INSERTED AFTER EXPERIMENTS.]')
+           f'The measured TF-IDF baseline reached {mainval("tfidf_logreg")} pooled out-of-fold macro-F1 and produced {err.get("tfidf_logreg",{}).get("total_errors","pending")} errors. '
+           'A one-fold dev pilot favored ambiguity-aware masking, but it is not final test evidence. '
+           'The planned conclusion uses a paired PET-cluster bootstrap across fixed folds and seeds; no masking benefit is claimed yet.')
  text(s,abstract,.94,2.68,11.31,1.00,11.8)
  card(s,.67,4.00,5.75,2.30);label(s,'02  RESEARCH QUESTION',.91,4.18,5.1)
  text(s,'Unchanged. Does 30% target masking increase macro-F1 on never-seen PETs? “No” if paired PET-bootstrap CI includes 0; ≥+0.02 is the practical gain threshold.',.92,4.68,5.18,1.36,12.5)
@@ -302,13 +303,14 @@ def make(args):
  card(s,.65,3.18,12.03,1.62);label(s,'11  PLAN, BIGGEST RISK & RESPONSE TO FEEDBACK',.92,3.36,11.45)
  text(s,'Nov 10 Mustafa: audit; Nov 11 Gabil: frozen baselines; Nov 11 Samet: 30 errors, slides & upload; Nov 15 Gabil: BERTurk dev pilot; Nov 22 Gabil/Mustafa: main OOF runs; Nov 29 Samet: bootstrap/ablation; Dec 06 all: final report. Main risks: class imbalance, rare PETs, limited GPU. Fallback: prioritize core A vs B over exploratory C. Feedback: add ambiguity-aware masking as a small method contribution, not just a score comparison.',.93,3.77,11.25,.94,11)
  card(s,.65,4.99,12.03,1.73);label(s,'12  REPRODUCIBILITY & ROLES',.92,5.17,11.4)
- text(s,'Repository: NOT DECIDED YET (publish GitHub link before submission). One command: python NLPTRIO_experiments.py --phase baselines --outdir nlptrio_results. Split seed 42; fine-tuning seeds 42,123,2026; dependency versions and dataset hash exported to environment.json. Mustafa: data/splits; Gabil: baselines/BERTurk/compute; Samet: statistics/errors/demo. AI use: ChatGPT (brainstorming, coding/English), Claude (literature/layout critique); all reported values must be verified against scripts and dataset.',.93,5.57,11.30,1.02,11)
+ text(s,f'Repository: {REPOSITORY_URL}. One command: python NLPTRIO_experiments.py --phase baselines --outdir nlptrio_results. Split seed 42; fine-tuning seeds 42,123,2026; dependency versions and dataset hash exported to environment.json. Mustafa: data/splits; Gabil: baselines/BERTurk/compute; Samet: statistics/errors/demo. AI use: ChatGPT (brainstorming, coding/English), Claude (literature/layout critique); all reported values must be verified against scripts and dataset.',.93,5.57,11.30,1.02,11)
  out=Path(args.output);out.parent.mkdir(parents=True,exist_ok=True);prs.save(out)
  pdf=out.with_suffix('.pdf')
- cmd=['libreoffice','-env:UserInstallation=file:///tmp/nlptrio_lo_mid_'+str(os.getpid()),'--headless','--convert-to','pdf','--outdir',str(out.parent),str(out)]
- try: r=subprocess.run(cmd,capture_output=True,text=True,timeout=100);print('LibreOffice',r.returncode,r.stdout,r.stderr)
- except Exception as exc:print('PDF conversion failed',repr(exc))
+ if not getattr(args,'skip_pdf',False):
+  cmd=['libreoffice','-env:UserInstallation=file:///tmp/nlptrio_lo_mid_'+str(os.getpid()),'--headless','--convert-to','pdf','--outdir',str(out.parent),str(out)]
+  try: r=subprocess.run(cmd,capture_output=True,text=True,timeout=100);print('LibreOffice',r.returncode,r.stdout,r.stderr)
+  except Exception as exc:print('PDF conversion failed',repr(exc))
  print('Created PPTX',out,'PDF exists?',pdf.exists(),'Real baseline in deck?',real)
 
 if __name__=='__main__':
- ap=argparse.ArgumentParser();ap.add_argument('--results',default='nlptrio_results');ap.add_argument('--output',default='Team13_MidProject.pptx');make(ap.parse_args())
+ ap=argparse.ArgumentParser();ap.add_argument('--results',default='nlptrio_results');ap.add_argument('--output',default='Team13_MidProject.pptx');ap.add_argument('--skip-pdf',action='store_true',help='Create only the PowerPoint without calling LibreOffice.');make(ap.parse_args())

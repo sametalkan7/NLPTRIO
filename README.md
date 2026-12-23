@@ -70,7 +70,7 @@ This experiment requires GPU-capable PyTorch for reasonable training time. It wr
 python NLPTRIO_build_submission.py --results nlptrio_results --output Team13_MidProject.pptx
 ```
 
-Converting the PowerPoint to PDF requires LibreOffice. **Check and manually update slide prose and the repository URL before submission**; the builder can retain older narrative notes even when it updates numbers. This repo is primarily the code/evidence record, not the final submission PDF.
+Converting the PowerPoint to PDF requires LibreOffice. Use `--skip-pdf` to create only the PowerPoint when LibreOffice is unavailable. **Review the generated slide prose before submission**; this repo is primarily the code/evidence record, not the final submission PDF.
 
 ## Files
 
