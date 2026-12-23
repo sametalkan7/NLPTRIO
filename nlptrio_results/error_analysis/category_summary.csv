@@ -1,0 +1,19 @@
+model,category,n_examples,n_pets,label_0,label_1,macro_f1,errors,false_positives,false_negatives
+majority,death,750,21,289,461,0.38067712634186623,289,289,0
+majority,bodily functions,567,16,269,298,0.3445086705202312,269,269,0
+majority,physical/mental attributes,285,10,117,168,0.3708609271523179,117,117,0
+majority,misc.,198,5,85,113,0.3633440514469453,85,85,0
+majority,sexual activity,272,8,80,192,0.41379310344827586,80,80,0
+majority,employment/finances,205,7,76,129,0.38622754491017963,76,76,0
+majority,substances,83,1,40,43,0.3412698412698413,40,40,0
+majority,illness,65,2,17,48,0.4247787610619469,17,17,0
+majority,politics,11,1,6,5,0.3125,6,6,0
+tfidf_logreg,death,750,21,289,461,0.40059776004204023,292,282,10
+tfidf_logreg,bodily functions,567,16,269,298,0.40501252725083786,258,252,6
+tfidf_logreg,physical/mental attributes,285,10,117,168,0.4246194139793747,111,111,0
+tfidf_logreg,misc.,198,5,85,113,0.36129032258064514,86,85,1
+tfidf_logreg,sexual activity,272,8,80,192,0.42135076252723314,83,79,4
+tfidf_logreg,employment/finances,205,7,76,129,0.4382762179281876,77,71,6
+tfidf_logreg,substances,83,1,40,43,0.368390243902439,39,39,0
+tfidf_logreg,illness,65,2,17,48,0.4247787610619469,17,17,0
+tfidf_logreg,politics,11,1,6,5,0.26666666666666666,7,6,1

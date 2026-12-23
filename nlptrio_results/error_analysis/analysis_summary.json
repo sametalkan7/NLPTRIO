@@ -1,0 +1,41 @@
+{
+  "disagreement": {
+    "both_correct": 1429,
+    "both_wrong": 942,
+    "tfidf_only_correct": 37,
+    "majority_only_correct": 28,
+    "prediction_changes": 65,
+    "net_error_reduction": 9
+  },
+  "pet_changes": {
+    "pets_with_fewer_errors": 12,
+    "pets_with_same_errors": 47,
+    "pets_with_more_errors": 11,
+    "net_error_delta": -9
+  },
+  "selected_sample": {
+    "n_selected": 30,
+    "unique_source_ids": 30,
+    "false_positives": 21,
+    "false_negatives": 9,
+    "topics": {
+      "death": 7,
+      "bodily functions": 6,
+      "misc.": 4,
+      "physical/mental attributes": 4,
+      "employment/finances": 3,
+      "politics": 2,
+      "illness": 2,
+      "substances": 2
+    },
+    "missing_error_topics": [
+      "sexual activity"
+    ],
+    "selection_fraction_of_all_tfidf_errors": 0.030927835051546393,
+    "false_positive_coverage": 0.022292993630573247,
+    "false_negative_coverage": 0.32142857142857145,
+    "false_negative_share_selected": 0.3,
+    "false_negative_share_all_errors": 0.0288659793814433,
+    "false_negative_enrichment": 10.392857142857142
+  }
+}

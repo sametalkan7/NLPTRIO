@@ -58,6 +58,14 @@ python -m unittest discover -s tests -v
 
 These checks run offline and do not train or download BERTurk. They validate input handling, deterministic PET-grouped splitting, masking selection, metrics, paired bootstrap alignment, out-of-fold coverage, recorded result summaries, error exports, and the traceability of the selected 30 baseline errors. GitHub Actions runs the same checks on Python 3.10 and 3.12 for every push and pull request.
 
+## Generate the descriptive baseline error analysis
+
+```bash
+python NLPTRIO_error_analysis.py
+```
+
+This command derives category and PET summaries, the 65 majority/TF-IDF prediction changes, and the selected-error audit from the committed out-of-fold predictions. It writes machine-readable files under `nlptrio_results/error_analysis/` and regenerates `docs/baseline_error_analysis.md`. The report is descriptive and does not treat dataset topics as causal error explanations.
+
 For the BERTurk training pilot, use a GPU runtime:
 
 ```bash
@@ -77,6 +85,7 @@ Converting the PowerPoint to PDF requires LibreOffice. Use `--skip-pdf` to creat
 ## Files
 
 - `NLPTRIO_experiments.py`: data audit, fixed PET-grouped folds, baseline, error export and BERTurk training.
+- `NLPTRIO_error_analysis.py`: deterministic category, PET, model-disagreement and selected-sample analysis.
 - `NLPTRIO_Colab.ipynb`: Google Colab execution notebook.
 - `scripts/sync_colab.py`: keeps the notebook's embedded scripts identical to the repository sources.
 - `NLPTRIO_build_submission.py`: creates a draft presentation from measurements.
@@ -86,6 +95,7 @@ Converting the PowerPoint to PDF requires LibreOffice. Use `--skip-pdf` to creat
 - `nlptrio_results/baseline_error_summary.json`, `baseline_errors_*.csv`, `baseline_error_examples_*.csv`: error counts and real misclassified sentences.
 - `nlptrio_results/berturk_runs.json`: pilot training history, validation F1, times, and GPU memory.
 - `nlptrio_results/frozen_fold_partitions.csv`: split details.
+- `nlptrio_results/error_analysis/`: generated model, category, PET and changed-prediction tables.
 - `nlptrio_results/manifest.sha256`: checksums for every committed CSV and JSON result artifact.
 - `tests/`: offline unit tests and committed-artifact integrity checks.
 - `scripts/results_manifest.py`: verifies result checksums; use `--update` after an intentional result regeneration.
