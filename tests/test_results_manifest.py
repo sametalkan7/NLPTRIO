@@ -19,14 +19,18 @@ class ResultsManifestTests(unittest.TestCase):
             first = results / "first.json"
             second = results / "second.csv"
             ignored = results / "notes.txt"
-            first.write_text('{"value": 1}\n', encoding="utf-8")
-            second.write_text("label\n1\n", encoding="utf-8")
+            first.write_bytes(b'{"value": 1}\n')
+            second.write_bytes(b"label\n1\n")
             ignored.write_text("not a measured artifact", encoding="utf-8")
             update_manifest(results)
 
             self.assertEqual(verify_manifest(results), [])
 
-            first.write_text('{"value": 2}\n', encoding="utf-8")
+            # Equivalent platform line endings must not invalidate a text artifact.
+            second.write_bytes(second.read_bytes().replace(b"\n", b"\r\n"))
+            self.assertEqual(verify_manifest(results), [])
+
+            first.write_bytes(b'{"value": 2}\n')
             second.unlink()
             (results / "new.json").write_text("{}\n", encoding="utf-8")
             issues = verify_manifest(results)

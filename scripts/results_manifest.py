@@ -22,11 +22,10 @@ def artifact_paths(results_dir):
 
 
 def sha256(path):
-    digest = hashlib.sha256()
-    with Path(path).open("rb") as handle:
-        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
-            digest.update(chunk)
-    return digest.hexdigest()
+    data = Path(path).read_bytes()
+    # Git may check text artifacts out as CRLF on Windows and LF on Linux.
+    # Hash the canonical LF representation so verification is portable.
+    return hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest()
 
 
 def current_hashes(results_dir):
